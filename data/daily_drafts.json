@@ -1,0 +1,397 @@
+{
+  "schema_version": 1,
+  "patch": "2.2.23",
+  "updated": "2026-12-08",
+  "drafts": [
+    {
+      "title": "Split & Tempo 1-3-1",
+      "summary": "Prioridad de oleadas, portales y flanqueos",
+      "picks": [
+        [
+          "exp",
+          "arlott"
+        ],
+        [
+          "jungla",
+          "fredrinn"
+        ],
+        [
+          "mid",
+          "zhuxin"
+        ],
+        [
+          "adc",
+          "obsidia"
+        ],
+        [
+          "roam",
+          "kalea"
+        ]
+      ]
+    },
+    {
+      "title": "Sustain & Dive Coordinado",
+      "summary": "Peleas extendidas con doble frontline y utilidad",
+      "picks": [
+        [
+          "exp",
+          "phoveus"
+        ],
+        [
+          "jungla",
+          "suyou"
+        ],
+        [
+          "mid",
+          "pharsa"
+        ],
+        [
+          "adc",
+          "brody"
+        ],
+        [
+          "roam",
+          "marcel"
+        ]
+      ]
+    },
+    {
+      "title": "Pick-Off & Rotación Élite",
+      "summary": "Presión de río y caza al carry antes del objetivo",
+      "picks": [
+        [
+          "exp",
+          "terizla"
+        ],
+        [
+          "jungla",
+          "joy"
+        ],
+        [
+          "mid",
+          "valentina"
+        ],
+        [
+          "adc",
+          "moskov"
+        ],
+        [
+          "roam",
+          "chip"
+        ]
+      ]
+    },
+    {
+      "title": "Burst & Presión Temprana",
+      "summary": "Dominio de jungla, Litomancer y primera Tortuga",
+      "picks": [
+        [
+          "exp",
+          "cici"
+        ],
+        [
+          "jungla",
+          "hirara"
+        ],
+        [
+          "mid",
+          "xavier"
+        ],
+        [
+          "adc",
+          "harith"
+        ],
+        [
+          "roam",
+          "khufra"
+        ]
+      ]
+    },
+    {
+      "title": "Wombo & Contra-Dive",
+      "summary": "Control de zona y desgaste pesado en Lord",
+      "picks": [
+        [
+          "exp",
+          "benedetta"
+        ],
+        [
+          "jungla",
+          "baxia"
+        ],
+        [
+          "mid",
+          "kagura"
+        ],
+        [
+          "adc",
+          "granger"
+        ],
+        [
+          "roam",
+          "floryn"
+        ]
+      ]
+    },
+    {
+      "title": "Control & Teamfight MPL",
+      "summary": "Iniciación AoE y combo para Tortuga y Lord",
+      "picks": [
+        [
+          "exp",
+          "yu_zhong"
+        ],
+        [
+          "jungla",
+          "ling"
+        ],
+        [
+          "mid",
+          "luo_yi"
+        ],
+        [
+          "adc",
+          "beatrix"
+        ],
+        [
+          "roam",
+          "tigreal"
+        ]
+      ]
+    },
+    {
+      "title": "Split & Tempo 1-3-1",
+      "summary": "Prioridad de oleadas, portales y flanqueos",
+      "picks": [
+        [
+          "exp",
+          "arlott"
+        ],
+        [
+          "jungla",
+          "fredrinn"
+        ],
+        [
+          "mid",
+          "zhuxin"
+        ],
+        [
+          "adc",
+          "obsidia"
+        ],
+        [
+          "roam",
+          "marcel"
+        ]
+      ]
+    },
+    {
+      "title": "Wombo & Contra-Dive",
+      "summary": "Control de zona y desgaste pesado en Lord",
+      "picks": [
+        [
+          "exp",
+          "phoveus"
+        ],
+        [
+          "jungla",
+          "suyou"
+        ],
+        [
+          "mid",
+          "zetian"
+        ],
+        [
+          "adc",
+          "moskov"
+        ],
+        [
+          "roam",
+          "kalea"
+        ]
+      ]
+    },
+    {
+      "title": "Pick-Off & Rotación Élite",
+      "summary": "Presión de río y caza al carry antes del objetivo",
+      "picks": [
+        [
+          "exp",
+          "terizla"
+        ],
+        [
+          "jungla",
+          "hayabusa"
+        ],
+        [
+          "mid",
+          "pharsa"
+        ],
+        [
+          "adc",
+          "brody"
+        ],
+        [
+          "roam",
+          "gloo"
+        ]
+      ]
+    },
+    {
+      "title": "Control & Teamfight MPL",
+      "summary": "Iniciación AoE y combo para Tortuga y Lord",
+      "picks": [
+        [
+          "exp",
+          "yu_zhong"
+        ],
+        [
+          "jungla",
+          "hirara"
+        ],
+        [
+          "mid",
+          "luo_yi"
+        ],
+        [
+          "adc",
+          "granger"
+        ],
+        [
+          "roam",
+          "chip"
+        ]
+      ]
+    },
+    {
+      "title": "Burst & Presión Temprana",
+      "summary": "Dominio de jungla, Litomancer y primera Tortuga",
+      "picks": [
+        [
+          "exp",
+          "cici"
+        ],
+        [
+          "jungla",
+          "baxia"
+        ],
+        [
+          "mid",
+          "xavier"
+        ],
+        [
+          "adc",
+          "harith"
+        ],
+        [
+          "roam",
+          "floryn"
+        ]
+      ]
+    },
+    {
+      "title": "Split & Tempo 1-3-1",
+      "summary": "Prioridad de oleadas, portales y flanqueos",
+      "picks": [
+        [
+          "exp",
+          "lukas"
+        ],
+        [
+          "jungla",
+          "ling"
+        ],
+        [
+          "mid",
+          "valentina"
+        ],
+        [
+          "adc",
+          "beatrix"
+        ],
+        [
+          "roam",
+          "tigreal"
+        ]
+      ]
+    },
+    {
+      "title": "Sustain & Dive Coordinado",
+      "summary": "Peleas extendidas con doble frontline y utilidad",
+      "picks": [
+        [
+          "exp",
+          "phoveus"
+        ],
+        [
+          "jungla",
+          "suyou"
+        ],
+        [
+          "mid",
+          "pharsa"
+        ],
+        [
+          "adc",
+          "moskov"
+        ],
+        [
+          "roam",
+          "marcel"
+        ]
+      ]
+    },
+    {
+      "title": "Control & Teamfight MPL",
+      "summary": "Iniciación AoE y combo para Tortuga y Lord",
+      "picks": [
+        [
+          "exp",
+          "terizla"
+        ],
+        [
+          "jungla",
+          "hayabusa"
+        ],
+        [
+          "mid",
+          "kagura"
+        ],
+        [
+          "adc",
+          "brody"
+        ],
+        [
+          "roam",
+          "gloo"
+        ]
+      ]
+    },
+    {
+      "title": "Control & Teamfight MPL",
+      "summary": "Iniciación AoE y combo para Tortuga y Lord",
+      "picks": [
+        [
+          "exp",
+          "arlott"
+        ],
+        [
+          "jungla",
+          "fredrinn"
+        ],
+        [
+          "mid",
+          "yve"
+        ],
+        [
+          "adc",
+          "obsidia"
+        ],
+        [
+          "roam",
+          "kalea"
+        ]
+      ]
+    }
+  ]
+}
