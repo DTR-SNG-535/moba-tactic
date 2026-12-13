@@ -35,6 +35,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="web_tools.css">
 </head>
 <body>
     <!-- Cursor glow effect -->
@@ -53,10 +54,10 @@
                 <span class="logo-text">MOBA<span class="logo-accent">TACTIC</span></span>
             </a>
             <ul class="nav-links">
+                <li><a href="#hub">Herramientas Web</a></li>
                 <li><a href="#features">Funciones</a></li>
                 <li><a href="#games">MLBB</a></li>
                 <li><a href="#stats">Estadísticas</a></li>
-                <li><a href="#testimonials">Comunidad</a></li>
                 <li><a href="#faq">FAQ</a></li>
             </ul>
             <div class="nav-actions">
@@ -71,10 +72,10 @@
         <!-- Mobile menu -->
         <div class="mobile-menu" id="mobileMenu">
             <ul>
+                <li><a href="#hub">Herramientas Web</a></li>
                 <li><a href="#features">Funciones</a></li>
                 <li><a href="#games">MLBB</a></li>
                 <li><a href="#stats">Estadísticas</a></li>
-                <li><a href="#testimonials">Comunidad</a></li>
                 <li><a href="#faq">FAQ</a></li>
                 <li><a href="#download" class="btn btn-primary">Descargar</a></li>
             </ul>
@@ -427,6 +428,196 @@
         </div>
     </section>
 
+    <!-- ========== WEB INTERACTIVE HUB (META, ROSTER, DRAFT NORMAL, COACH NORMAL) ========== -->
+    <section class="web-hub" id="hub">
+        <div class="section-container">
+            <div class="section-header" data-aos="fade-up">
+                <span class="section-tag">HERRAMIENTAS EN VIVO</span>
+                <h2 class="section-title">Prueba <span class="text-gradient">MOBA TACTIC</span> en la Web</h2>
+                <p class="section-subtitle">Consulta el Meta del parche actualizado, explora los 133 héroes, arma tu Draft Normal 5v5 y dibuja jugadas en la Pizarra Coach (Modo Normal).</p>
+            </div>
+
+            <div class="hub-tabs" role="tablist">
+                <button class="hub-tab active" data-tab="meta" role="tab">
+                    <i class="fas fa-fire"></i> Meta del Parche
+                </button>
+                <button class="hub-tab" data-tab="roster" role="tab">
+                    <i class="fas fa-users"></i> Roster (133)
+                </button>
+                <button class="hub-tab" data-tab="draft" role="tab">
+                    <i class="fas fa-chess-knight"></i> Simulador de Draft <span class="hub-tab-pill">Normal</span>
+                </button>
+                <button class="hub-tab" data-tab="coach" role="tab">
+                    <i class="fas fa-chalkboard-user"></i> Pizarra Coach <span class="hub-tab-pill">Normal</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: META DEL PARCHE -->
+            <div class="hub-panel active" id="panel-meta">
+                <div class="meta-head-card" id="metaHeadCard">Cargando datos del parche...</div>
+                <div class="meta-grid-2">
+                    <div class="meta-box">
+                        <h4><i class="fas fa-ban" style="color:#fb7185;"></i> Top Bans del Meta</h4>
+                        <div id="metaBansList"></div>
+                    </div>
+                    <div class="meta-box">
+                        <h4><i class="fas fa-crown" style="color:#fbbf24;"></i> Mejores Picks por Rol</h4>
+                        <div class="role-meta-list" id="metaRolesList"></div>
+                    </div>
+                </div>
+                <div class="hub-controls">
+                    <h4 style="margin:0;font-family:var(--font-heading);font-size:0.95rem;color:#fff;">
+                        <i class="fas fa-sliders" style="color:#38bdf8;"></i> Cambios de Balance del Parche
+                    </h4>
+                    <div class="hub-pills" style="margin-left:auto;">
+                        <button class="hub-pill active" data-meta-filter="all">Todos</button>
+                        <button class="hub-pill" data-meta-filter="buff">Buff</button>
+                        <button class="hub-pill" data-meta-filter="nerf">Nerf</button>
+                        <button class="hub-pill" data-meta-filter="ajuste">Ajuste</button>
+                    </div>
+                </div>
+                <div class="changes-grid" id="metaChangesGrid"></div>
+            </div>
+
+            <!-- TAB 2: ROSTER DE HÉROES -->
+            <div class="hub-panel" id="panel-roster">
+                <div class="hub-controls">
+                    <input type="search" id="rosterSearch" class="hub-search" placeholder="Buscar héroe (ej. Hayabusa, Kalea, Obsidia)...">
+                    <div class="hub-pills">
+                        <button class="hub-pill active" data-roster-role="all">Todos</button>
+                        <button class="hub-pill" data-roster-role="jungla">Jungla</button>
+                        <button class="hub-pill" data-roster-role="mid">Mid</button>
+                        <button class="hub-pill" data-roster-role="adc">Oro</button>
+                        <button class="hub-pill" data-roster-role="exp">EXP</button>
+                        <button class="hub-pill" data-roster-role="roam">Roam</button>
+                    </div>
+                    <div class="hub-pills">
+                        <button class="hub-pill active" data-roster-tier="all">Todos Tiers</button>
+                        <button class="hub-pill" data-roster-tier="Alta">Tier Alta</button>
+                        <button class="hub-pill" data-roster-tier="Media">Tier Media</button>
+                        <button class="hub-pill" data-roster-tier="Situacional">Situacional</button>
+                    </div>
+                    <span id="rosterCount" style="font-size:0.78rem;color:#94a3b8;margin-left:auto;"></span>
+                </div>
+                <div class="roster-grid" id="rosterGrid"></div>
+            </div>
+
+            <!-- TAB 3: SIMULADOR DE DRAFT (SOLO MODO NORMAL) -->
+            <div class="hub-panel" id="panel-draft">
+                <div class="hub-mode-banner">
+                    <div>
+                        <span class="hub-mode-badge"><i class="fas fa-check-circle"></i> Solo Modo Normal</span>
+                        <span style="margin-left:8px;">Draft clásico 5v5 con 3 bans y 5 picks por equipo.</span>
+                    </div>
+                    <a href="#download" class="hub-app-link">Modo Realista, BO5/BO7 Ban Global y Bot Pro en la App →</a>
+                </div>
+                <div class="draft-turn-bar">
+                    <div class="draft-turn-label draft-turn-blue" id="draftTurnLabel">Turno 1/16: Ban 1 · Equipo Azul</div>
+                    <div class="coach-btn-row">
+                        <button class="coach-tool-btn" id="draftUndoBtn"><i class="fas fa-rotate-left"></i> Deshacer</button>
+                        <button class="coach-tool-btn" id="draftResetBtn"><i class="fas fa-trash-can"></i> Reiniciar</button>
+                    </div>
+                </div>
+                <div class="draft-board">
+                    <div class="draft-team draft-team-blue">
+                        <div class="draft-team-head" style="color:#38bdf8;">
+                            <span><i class="fas fa-shield"></i> Equipo Azul</span>
+                            <span style="font-size:0.72rem;color:#94a3b8;">3 Bans · 5 Picks</span>
+                        </div>
+                        <div class="draft-bans-row" id="draftBlueBans"></div>
+                        <div class="draft-picks-col" id="draftBluePicks"></div>
+                        <div class="draft-summary-line" id="draftBlueSummary">Sin picks todavía</div>
+                    </div>
+                    <div class="draft-team draft-team-red">
+                        <div class="draft-team-head" style="color:#fb7185;">
+                            <span><i class="fas fa-shield"></i> Equipo Rojo</span>
+                            <span style="font-size:0.72rem;color:#94a3b8;">3 Bans · 5 Picks</span>
+                        </div>
+                        <div class="draft-bans-row" id="draftRedBans"></div>
+                        <div class="draft-picks-col" id="draftRedPicks"></div>
+                        <div class="draft-summary-line" id="draftRedSummary">Sin picks todavía</div>
+                    </div>
+                </div>
+                <div class="hub-controls">
+                    <input type="search" id="draftSearch" class="hub-search" placeholder="Buscar héroe para banear o elegir...">
+                    <div class="hub-pills">
+                        <button class="hub-pill active" data-draft-role="all">Todos</button>
+                        <button class="hub-pill" data-draft-role="jungla">Jungla</button>
+                        <button class="hub-pill" data-draft-role="mid">Mid</button>
+                        <button class="hub-pill" data-draft-role="adc">Oro</button>
+                        <button class="hub-pill" data-draft-role="exp">EXP</button>
+                        <button class="hub-pill" data-draft-role="roam">Roam</button>
+                    </div>
+                </div>
+                <div class="draft-catalog" id="draftCatalog"></div>
+            </div>
+
+            <!-- TAB 4: PIZARRA COACH (SOLO MODO NORMAL) -->
+            <div class="hub-panel" id="panel-coach">
+                <div class="hub-mode-banner">
+                    <div>
+                        <span class="hub-mode-badge"><i class="fas fa-check-circle"></i> Solo Modo Normal</span>
+                        <span style="margin-left:8px;">Pizarra táctica rápida: coloca/mueve héroes, pincel, borrador y despliegue 5v5.</span>
+                    </div>
+                    <a href="#download" class="hub-app-link">Modo Pro, Formaciones, Rastro y Sala Online/LAN en la App →</a>
+                </div>
+                <div class="coach-layout">
+                    <div class="coach-sidebar">
+                        <div>
+                            <div class="coach-group-label">Equipo del héroe</div>
+                            <div class="coach-btn-row">
+                                <button class="coach-tool-btn team-blue active" data-coach-team="blue">Azul</button>
+                                <button class="coach-tool-btn team-red" data-coach-team="red">Rojo</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="coach-group-label">Herramienta</div>
+                            <div class="coach-btn-row">
+                                <button class="coach-tool-btn active" data-coach-tool="place"><i class="fas fa-up-down-left-right"></i> Héroe</button>
+                                <button class="coach-tool-btn" data-coach-tool="draw"><i class="fas fa-pen"></i> Pincel</button>
+                                <button class="coach-tool-btn" data-coach-tool="erase"><i class="fas fa-eraser"></i> Borrar</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="coach-group-label">Color del pincel</div>
+                            <div class="coach-color-row">
+                                <button class="coach-color-dot active" data-coach-color="#38BDF8" style="background:#38BDF8;" aria-label="Azul"></button>
+                                <button class="coach-color-dot" data-coach-color="#FB7185" style="background:#FB7185;" aria-label="Rojo"></button>
+                                <button class="coach-color-dot" data-coach-color="#FBBF24" style="background:#FBBF24;" aria-label="Dorado"></button>
+                                <button class="coach-color-dot" data-coach-color="#3DDC84" style="background:#3DDC84;" aria-label="Verde"></button>
+                                <button class="coach-color-dot" data-coach-color="#FFFFFF" style="background:#FFFFFF;" aria-label="Blanco"></button>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="coach-group-label">Elegir héroe</div>
+                            <input type="search" id="coachHeroSearch" class="hub-search" style="width:100%;min-width:0;padding:7px 10px;font-size:0.8rem;margin-bottom:8px;" placeholder="Filtrar héroe...">
+                            <div class="coach-hero-picker" id="coachHeroPicker"></div>
+                        </div>
+                        <div>
+                            <div class="coach-group-label">Acciones rápidas</div>
+                            <div class="coach-btn-row">
+                                <button class="coach-tool-btn" id="coachDeploy5v5"><i class="fas fa-people-group"></i> 5v5</button>
+                                <button class="coach-tool-btn" id="coachUndoBtn"><i class="fas fa-rotate-left"></i> Deshacer</button>
+                                <button class="coach-tool-btn" id="coachClearBtn"><i class="fas fa-trash"></i> Limpiar</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="coach-canvas-wrap">
+                            <canvas id="coachCanvas" width="1120" height="660"></canvas>
+                        </div>
+                        <p class="coach-hint">Toca o haz clic en el mapa para colocar héroes, arrástralos para moverlos o usa el Pincel para dibujar rotaciones.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal de detalle de héroe -->
+    <div class="hub-modal-backdrop" id="heroModalBackdrop">
+        <div class="hub-modal" id="heroModalBody"></div>
+    </div>
+
     <!-- ========== DOWNLOAD CTA SECTION ========== -->
     <section class="download-cta" id="download">
         <div class="download-cta-bg">
@@ -624,5 +815,6 @@
     </footer>
 
     <script src="script.js"></script>
+    <script src="web_tools.js"></script>
 </body>
 </html>
