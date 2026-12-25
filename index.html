@@ -3,20 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MOBA TACTIC — Guía Táctica y Coach para Mobile Legends (MLBB)</title>
-    <meta name="description" content="MOBA TACTIC es tu herramienta táctica especializada en Mobile Legends: Bang Bang. Builds reales, combos, counters, simulador de daño, mapa interactivo y pizarra Coach 5v5.">
-    <meta name="theme-color" content="#0a0a0f">
-    <link rel="canonical" href="https://dtr-sng-535.github.io/moba-tactic/">
+    <title>MOBA TACTIC — Guía Táctica, Meta S43 y Pizarra Coach para MLBB</title>
+    <meta name="description" content="MOBA TACTIC es tu compañero táctico para Mobile Legends: Bang Bang. Meta en vivo, 133+ héroes, builds reales, simulador de draft 5v5, mapa interactivo y Pizarra Coach con sala LAN.">
+    <meta name="theme-color" content="#06090f">
+    <link rel="canonical" href="https://mobatactic.com/">
 
     <!-- Open Graph / WhatsApp / Discord / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:locale" content="es_ES">
     <meta property="og:site_name" content="MOBA TACTIC">
-    <meta property="og:title" content="MOBA TACTIC — Guía Táctica y Coach para MLBB">
-    <meta property="og:description" content="133 héroes, builds reales, combos, counters, simulador de daño, mapa interactivo y Pizarra Coach 5v5 para Mobile Legends: Bang Bang. Gratis para Android e iOS; Windows próximamente.">
-    <meta property="og:url" content="https://dtr-sng-535.github.io/moba-tactic/">
-    <meta property="og:image" content="https://dtr-sng-535.github.io/moba-tactic/assets/img/og-preview.jpg">
-    <meta property="og:image:secure_url" content="https://dtr-sng-535.github.io/moba-tactic/assets/img/og-preview.jpg">
+    <meta property="og:title" content="MOBA TACTIC — Meta, Builds y Coach 5v5 para MLBB">
+    <meta property="og:description" content="Herramientas en vivo para Mobile Legends: Bang Bang: meta del parche S43, roster, simulador de draft 5v5, Pizarra Coach y app Android ligera (83 MB) con caché offline.">
+    <meta property="og:url" content="https://mobatactic.com/">
+    <meta property="og:image" content="https://mobatactic.com/assets/img/og-preview.jpg">
+    <meta property="og:image:secure_url" content="https://mobatactic.com/assets/img/og-preview.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -24,417 +24,148 @@
 
     <!-- Twitter / X Cards -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="MOBA TACTIC — Guía Táctica y Coach para MLBB">
-    <meta name="twitter:description" content="Builds reales, combos, counters, simulador de daño y Pizarra Coach 5v5 para Mobile Legends: Bang Bang. Gratis en Android.">
-    <meta name="twitter:image" content="https://dtr-sng-535.github.io/moba-tactic/assets/img/og-preview.jpg">
+    <meta name="twitter:title" content="MOBA TACTIC — Meta, Builds y Coach 5v5 para MLBB">
+    <meta name="twitter:description" content="Meta en vivo, simulador de draft, builds reales y Pizarra Coach 5v5 para Mobile Legends: Bang Bang.">
+    <meta name="twitter:image" content="https://mobatactic.com/assets/img/og-preview.jpg">
 
     <link rel="icon" type="image/png" href="assets/img/app-icon.png">
     <link rel="apple-touch-icon" href="assets/img/app-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://cdn.mobatactic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="web_tools.css">
 </head>
 <body>
-    <!-- Cursor glow effect -->
-    <div class="cursor-glow" id="cursorGlow"></div>
-
-    <!-- Particles background -->
-    <canvas id="particlesCanvas"></canvas>
+    <!-- Subtle atmospheric backdrop (pure CSS, 60fps on mobile) -->
+    <div class="arena-bg" aria-hidden="true">
+        <div class="arena-aurora arena-aurora-gold"></div>
+        <div class="arena-aurora arena-aurora-cyan"></div>
+        <div class="arena-grid"></div>
+    </div>
 
     <!-- ========== NAVBAR ========== -->
     <nav class="navbar" id="navbar">
         <div class="nav-container">
-            <a href="#" class="nav-logo">
+            <a href="#hero" class="nav-logo">
                 <div class="logo-icon">
                     <img src="assets/img/app-icon.png" alt="MOBA TACTIC" class="logo-img">
                 </div>
-                <span class="logo-text">MOBA<span class="logo-accent">TACTIC</span></span>
+                <span class="logo-text">MOBA<span>TACTIC</span></span>
             </a>
             <ul class="nav-links">
-                <li><a href="#hub">Herramientas Web</a></li>
+                <li><a href="#hub">Herramientas</a></li>
                 <li><a href="#features">Funciones</a></li>
-                <li><a href="#games">MLBB</a></li>
-                <li><a href="#stats">Estadísticas</a></li>
+                <li><a href="#stats">Datos</a></li>
                 <li><a href="#faq">FAQ</a></li>
             </ul>
             <div class="nav-actions">
-                <a href="#download" class="btn btn-primary btn-nav">
-                    <i class="fas fa-download"></i> Descargar
+                <a href="https://cdn.mobatactic.com/releases/MOBA-TACTIC-latest.apk" download="MOBA-TACTIC.apk" class="btn btn-primary btn-nav">
+                    <i class="fab fa-android"></i> Descargar APK
                 </a>
-                <button class="mobile-toggle" id="mobileToggle" aria-label="Menú">
+                <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menú" aria-expanded="false">
                     <span></span><span></span><span></span>
                 </button>
             </div>
         </div>
-        <!-- Mobile menu -->
         <div class="mobile-menu" id="mobileMenu">
             <ul>
-                <li><a href="#hub">Herramientas Web</a></li>
+                <li><a href="#hub">Herramientas en vivo</a></li>
                 <li><a href="#features">Funciones</a></li>
-                <li><a href="#games">MLBB</a></li>
-                <li><a href="#stats">Estadísticas</a></li>
+                <li><a href="#stats">Datos</a></li>
+                <li><a href="#download">Descargas</a></li>
                 <li><a href="#faq">FAQ</a></li>
-                <li><a href="#download" class="btn btn-primary">Descargar</a></li>
+                <li><a href="https://cdn.mobatactic.com/releases/MOBA-TACTIC-latest.apk" download="MOBA-TACTIC.apk" class="btn btn-primary">Descargar APK · 83 MB</a></li>
             </ul>
         </div>
     </nav>
 
-    <!-- ========== HERO SECTION ========== -->
-    <section class="hero" id="hero">
-        <div class="hero-bg">
-            <div class="hero-grid"></div>
-            <div class="hero-radial"></div>
-            <div class="hero-lines">
-                <div class="h-line"></div><div class="h-line"></div><div class="h-line"></div>
-                <div class="h-line"></div><div class="h-line"></div><div class="h-line"></div>
-            </div>
-        </div>
-        <div class="hero-content">
-            <div class="hero-badge" data-aos="fade-down">
-                <span class="badge-dot"></span>
-                <span>Especializada en Mobile Legends: Bang Bang</span>
-            </div>
-            <h1 class="hero-title" data-aos="fade-up">
-                <span class="title-line">Domina tus Partidas en</span>
-                <span class="title-line title-gradient">MLBB</span>
-                <span class="title-line">Como un Pro</span>
-            </h1>
-            <p class="hero-subtitle" data-aos="fade-up" data-aos-delay="200">
-                Builds reales con orden correcto de ítems, combos sugeridos, counters por carril, 
-                simulador de daño por nivel, mapa interactivo y pizarra táctica Coach. Todo lo que necesitas 
-                para subir a Mítico en <strong>Mobile Legends: Bang Bang</strong>.
-            </p>
-            <div class="hero-downloads" data-aos="fade-up" data-aos-delay="400">
-                <a href="#download" class="btn btn-download btn-android" id="btnAndroid">
-                    <div class="btn-icon">
+    <!-- ========== HERO SECTION (SPLIT ESPORTS SHOWCASE) ========== -->
+    <header class="hero" id="hero">
+        <div class="section-container hero-grid-layout">
+            <div class="hero-copy" data-aos="fade-up">
+                <div class="hero-pill">
+                    <span class="pill-pulse"></span>
+                    <span id="heroPatchBadge">Temporada 43 · Parche 2.2.38 · App v0.1.54</span>
+                </div>
+                <h1 class="hero-title">
+                    Juega con ventaja real en
+                    <span class="text-gradient">Mobile Legends</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Meta actualizado en vivo, builds ordenadas ítem por ítem, simulador de draft 5v5,
+                    pizarra táctica Coach con sala LAN para 10 jugadores y Kavo IA.
+                    Todo en una app rápida, ligera (<strong>83 MB</strong>) y lista para competir.
+                </p>
+                <div class="hero-cta-row">
+                    <a href="https://cdn.mobatactic.com/releases/MOBA-TACTIC-latest.apk" download="MOBA-TACTIC.apk" class="btn btn-hero-primary" id="btnAndroid">
                         <i class="fab fa-android"></i>
-                    </div>
-                    <div class="btn-text">
-                        <span class="btn-small">Descargar para</span>
-                        <span class="btn-big">Android</span>
-                    </div>
-                    <div class="btn-badge">APK</div>
-                </a>
-                <a href="#download" class="btn btn-download btn-windows btn-soon" id="btnWindows">
-                    <div class="btn-icon">
-                        <i class="fab fa-windows"></i>
-                    </div>
-                    <div class="btn-text">
-                        <span class="btn-small">En desarrollo</span>
-                        <span class="btn-big">Windows</span>
-                    </div>
-                    <div class="btn-badge btn-badge-soon">PRONTO</div>
-                </a>
-                <a href="#download" class="btn btn-download btn-ios" id="btnIos">
-                    <div class="btn-icon">
-                        <i class="fab fa-apple"></i>
-                    </div>
-                    <div class="btn-text">
-                        <span class="btn-small">Descargar para</span>
-                        <span class="btn-big">iOS</span>
-                    </div>
-                    <div class="btn-badge">IPA</div>
-                </a>
-            </div>
-            <div class="hero-meta" data-aos="fade-up" data-aos-delay="500">
-                <div class="meta-item">
-                    <i class="fas fa-shield-halved"></i>
-                    <span>100% Seguro · Sin inyección</span>
+                        <span class="btn-stack">
+                            <strong>Descargar Android APK</strong>
+                            <small id="androidHeroMeta">v0.1.54 · ~83 MB · Caché inteligente</small>
+                        </span>
+                    </a>
+                    <a href="#hub" class="btn btn-hero-secondary">
+                        <i class="fas fa-compass"></i> Explorar herramientas web
+                    </a>
                 </div>
-                <div class="meta-separator">•</div>
-                <div class="meta-item">
-                    <i class="fas fa-users"></i>
-                    <span>133 Héroes MLBB</span>
-                </div>
-                <div class="meta-separator">•</div>
-                <div class="meta-item">
-                    <i class="fas fa-wifi"></i>
-                    <span>Funciona Offline</span>
+                <div class="hero-trust">
+                    <span><i class="fas fa-download"></i> 100+ descargas</span>
+                    <span><i class="fas fa-shield-halved"></i> Sin inyección ni hacks</span>
+                    <span><i class="fas fa-wifi"></i> Caché offline automático</span>
                 </div>
             </div>
-        </div>
-        <!-- Floating cards around hero -->
-        <div class="hero-floating-cards">
-            <div class="float-card fc-1">
-                <div class="fc-icon"><i class="fas fa-chess-knight"></i></div>
-                <div class="fc-text">Counters 5v5</div>
-            </div>
-            <div class="float-card fc-2">
-                <div class="fc-icon"><i class="fas fa-bolt"></i></div>
-                <div class="fc-text">Builds y Combos</div>
-            </div>
-            <div class="float-card fc-3">
-                <div class="fc-icon"><i class="fas fa-trophy"></i></div>
-                <div class="fc-text">Meta Mythic Glory</div>
-            </div>
-            <div class="float-card fc-4">
-                <div class="fc-icon"><i class="fas fa-chalkboard-user"></i></div>
-                <div class="fc-text">Pizarra Coach</div>
-            </div>
-        </div>
-        <div class="hero-scroll-indicator">
-            <div class="scroll-line"></div>
-            <span>Scroll</span>
-        </div>
-    </section>
 
-    <!-- ========== FEATURES SECTION ========== -->
-    <section class="features" id="features">
-        <div class="section-container">
-            <div class="section-header" data-aos="fade-up">
-                <span class="section-tag">FUNCIONES</span>
-                <h2 class="section-title">Todo Lo Que Necesitas Para <span class="text-gradient">Ganar en MLBB</span></h2>
-                <p class="section-subtitle">Herramientas tácticas diseñadas específicamente para Mobile Legends: Bang Bang</p>
-            </div>
-            <div class="features-grid">
-                <!-- Feature 1 -->
-                <div class="feature-card" data-aos="fade-up" data-aos-delay="0">
-                    <div class="feature-card-glow"></div>
-                    <div class="feature-icon">
-                        <i class="fas fa-wand-magic-sparkles"></i>
-                    </div>
-                    <h3>Builds y Combos Reales</h3>
-                    <p>Equipamientos más usados ítem por ítem (con ítems de cambio), emblemas, hechizos y combos sugeridos para los 133 héroes.</p>
-                    <div class="feature-tag">Meta MLBB</div>
-                </div>
-                <!-- Feature 2 -->
-                <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
-                    <div class="feature-card-glow"></div>
-                    <div class="feature-icon icon-purple">
-                        <i class="fas fa-chess-board"></i>
-                    </div>
-                    <h3>Counters y Simulador de Draft</h3>
-                    <p>Consulta matchups fuertes, débiles y sinergias por carril para responder mejor cada pick y ban en partidas clasificatorias.</p>
-                    <div class="feature-tag tag-purple">Draft 5v5</div>
-                </div>
-                <!-- Feature 3 -->
-                <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
-                    <div class="feature-card-glow"></div>
-                    <div class="feature-icon icon-green">
-                        <i class="fas fa-map-location-dot"></i>
-                    </div>
-                    <h3>Mapa Táctico Interactivo</h3>
-                    <p>Zonas de la Tierra del Amanecer, timings de Tortuga y Lord, rotaciones por fase de partida y retos de rutas.</p>
-                    <div class="feature-tag tag-green">Mapa MLBB</div>
-                </div>
-                <!-- Feature 4 -->
-                <div class="feature-card" data-aos="fade-up" data-aos-delay="0">
-                    <div class="feature-card-glow"></div>
-                    <div class="feature-icon icon-orange">
-                        <i class="fas fa-chalkboard"></i>
-                    </div>
-                    <h3>Pizarra Coach + Sala Colaborativa LAN</h3>
-                    <p>Dibuja jugadas 5v5, aplica formaciones, usa rastro táctico y colabora hasta 10 jugadores sin Internet por Wi-Fi/Hotspot con capas independientes y QR.</p>
-                    <div class="feature-tag tag-orange">Coach + LAN 10</div>
-                </div>
-                <!-- Feature 5 -->
-                <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
-                    <div class="feature-card-glow"></div>
-                    <div class="feature-icon icon-red">
-                        <i class="fas fa-calculator"></i>
-                    </div>
-                    <h3>Escalado y Simulador de Daño</h3>
-                    <p>Revisa daño base, crecimiento por nivel de habilidad y simula cuánto impacta cada ítem, pasiva o penetración en tu build.</p>
-                    <div class="feature-tag tag-red">Estadísticas</div>
-                </div>
-                <!-- Feature 6 -->
-                <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
-                    <div class="feature-card-glow"></div>
-                    <div class="feature-icon icon-yellow">
-                        <i class="fas fa-compass"></i>
-                    </div>
-                    <h3>Guías por Rol y Evidencia Real</h3>
-                    <p>Progresa de Básico a Avanzado en EXP, Jungla, Mid, Oro y Roam con checklists interactivos, curva de mejora medible y estadísticas reales del rol frente a los 133 héroes.</p>
-                    <div class="feature-tag tag-yellow">Progreso + Stats</div>
-                </div>
-                <!-- Feature 7 -->
-                <div class="feature-card" data-aos="fade-up" data-aos-delay="0">
-                    <div class="feature-card-glow"></div>
-                    <div class="feature-icon icon-purple">
-                        <i class="fas fa-robot"></i>
-                    </div>
-                    <h3>Kavo IA · Visión Híbrida y Match ID</h3>
-                    <p>Motor visual híbrido calibrado para reconocer héroes en capturas de partida y extraer análisis táctico por Match ID.</p>
-                    <div class="feature-tag tag-purple">Kavo Vision</div>
-                </div>
-                <!-- Feature 8 -->
-                <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
-                    <div class="feature-card-glow"></div>
-                    <div class="feature-icon icon-green">
-                        <i class="fas fa-chart-line"></i>
-                    </div>
-                    <h3>Prueba Individual de Rendimiento</h3>
-                    <p>Diagnóstico práctico en 5 pilares (Mecánicas, Macro, Decisiones, Economía y Mentalidad) con plan de entrenamiento enfocado en resultados reales.</p>
-                    <div class="feature-tag tag-green">Desarrollo Individual</div>
-                </div>
-                <!-- Feature 9 -->
-                <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
-                    <div class="feature-card-glow"></div>
-                    <div class="feature-icon icon-orange">
-                        <i class="fas fa-layer-group"></i>
-                    </div>
-                    <h3>Niveles: Inicial a Experto</h3>
-                    <p>Selecciona tu nivel al abrir la app (Inicial, Medio, Avanzado o Experto) o cámbialo en Ajustes para adaptar preguntas y enfoque táctico.</p>
-                    <div class="feature-tag tag-orange">Adaptativo</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ========== SUPPORTED GAMES ========== -->
-    <section class="games" id="games">
-        <div class="section-container">
-            <div class="section-header" data-aos="fade-up">
-                <span class="section-tag">JUEGO SOPORTADO</span>
-                <h2 class="section-title">Enfocado 100% en <span class="text-gradient">Mobile Legends</span></h2>
-                <p class="section-subtitle">Por el momento la app está dedicada exclusivamente a MLBB. Otros MOBAs aún están por confirmar.</p>
-            </div>
-            <div class="games-showcase">
-                <div class="game-card" data-aos="zoom-in" data-aos-delay="0">
-                    <div class="game-card-bg" style="--game-color: #e6a817;"></div>
-                    <div class="game-card-content">
-                        <div class="game-platform"><i class="fas fa-check-circle"></i> Único juego activo</div>
-                        <h3>Mobile Legends: Bang Bang</h3>
-                        <p>Android (APK) · Builds, counters, mapa y pizarra Coach</p>
-                        <div class="game-heroes-count">
-                            <span class="heroes-num">133</span>
-                            <span>Héroes · 105 Ítems · 5 Roles</span>
-                        </div>
-                    </div>
-                    <div class="game-card-shine"></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ========== STATS SECTION ========== -->
-    <section class="stats" id="stats">
-        <div class="stats-bg-pattern"></div>
-        <div class="section-container">
-            <div class="stats-grid">
-                <div class="stat-card" data-aos="fade-up" data-aos-delay="0">
-                    <div class="stat-number" data-target="133">0</div>
-                    <div class="stat-label">Héroes MLBB con Builds y Combos</div>
-                    <div class="stat-bar"><div class="stat-bar-fill" style="--fill: 96%;"></div></div>
-                </div>
-                <div class="stat-card" data-aos="fade-up" data-aos-delay="100">
-                    <div class="stat-number" data-target="105">0</div>
-                    <div class="stat-label">Ítems y Equipamientos Analizados</div>
-                    <div class="stat-bar"><div class="stat-bar-fill" style="--fill: 88%;"></div></div>
-                </div>
-                <div class="stat-card" data-aos="fade-up" data-aos-delay="200">
-                    <div class="stat-number" data-target="5">0</div>
-                    <div class="stat-label">Roles Cubiertos (EXP, Jungla, Mid, Oro, Roam)</div>
-                    <div class="stat-bar"><div class="stat-bar-fill" style="--fill: 100%;"></div></div>
-                </div>
-                <div class="stat-card" data-aos="fade-up" data-aos-delay="300">
-                    <div class="stat-number" data-target="100">0</div>
-                    <div class="stat-suffix">%</div>
-                    <div class="stat-label">Gratis y Utilizable Sin Conexión</div>
-                    <div class="stat-bar"><div class="stat-bar-fill" style="--fill: 100%;"></div></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ========== HOW IT WORKS ========== -->
-    <section class="how-it-works">
-        <div class="section-container">
-            <div class="section-header" data-aos="fade-up">
-                <span class="section-tag">CÓMO FUNCIONA</span>
-                <h2 class="section-title">De Épico a Mítico en <span class="text-gradient">3 Pasos</span></h2>
-            </div>
-            <div class="steps-container">
-                <div class="step-line"></div>
-                <div class="step" data-aos="fade-right" data-aos-delay="0">
-                    <div class="step-number">01</div>
-                    <div class="step-content">
-                        <h3>Descarga e Instala</h3>
-                        <p>Disponible actualmente para Android (APK). Sin registros obligatorios y lista para consultar incluso offline.</p>
-                    </div>
-                    <div class="step-icon"><i class="fas fa-download"></i></div>
-                </div>
-                <div class="step" data-aos="fade-left" data-aos-delay="150">
-                    <div class="step-number">02</div>
-                    <div class="step-content">
-                        <h3>Prepara tu Héroe, Ítems y Build</h3>
-                        <p>Elige tu rol en MLBB, revisa descripciones y pasivas de ítems, talentos de emblema, combos, counters directos y tus estadísticas objetivo por fase.</p>
-                    </div>
-                    <div class="step-icon"><i class="fas fa-layer-group"></i></div>
-                </div>
-                <div class="step" data-aos="fade-right" data-aos-delay="300">
-                    <div class="step-number">03</div>
-                    <div class="step-content">
-                        <h3>Planifica en el Mapa y Coach</h3>
-                        <p>Entrena rutas y objetivos en el mapa interactivo o traza jugadas 5v5 en la Pizarra Coach (Normal y Pro).</p>
-                    </div>
-                    <div class="step-icon"><i class="fas fa-crown"></i></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ========== TESTIMONIALS ========== -->
-    <section class="testimonials" id="testimonials">
-        <div class="section-container">
-            <div class="section-header" data-aos="fade-up">
-                <span class="section-tag">COMUNIDAD MLBB</span>
-                <h2 class="section-title">Hecha Para <span class="text-gradient">Jugadores y Coaches</span></h2>
-            </div>
-            <div class="testimonials-grid">
-                <div class="testimonial-card" data-aos="fade-up" data-aos-delay="0">
-                    <div class="testimonial-stars">
-                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                    </div>
-                    <p>"Por fin una app de MLBB con las builds en el orden real en que se compran, descripciones claras por ítem y guías con estadísticas según tu rol."</p>
-                    <div class="testimonial-author">
-                        <div class="author-avatar">DK</div>
+            <div class="hero-visual" data-aos="zoom-in" data-aos-delay="120">
+                <div class="showcase-ring" aria-hidden="true"></div>
+                <div class="showcase-stage">
+                    <img
+                        src="https://cdn.mobatactic.com/assets/map/island_m8.webp"
+                        onerror="this.onerror=null;this.src='assets/map/coach_map.webp';"
+                        alt="Mapa táctico de MOBA TACTIC Edición Campeonato M8"
+                        class="showcase-island"
+                        fetchpriority="high"
+                    >
+                    <div class="showcase-mascot-card">
+                        <img
+                            src="https://cdn.mobatactic.com/assets/mascot/kavo_m8.webp"
+                            onerror="this.onerror=null;this.src='assets/img/app-icon.png';"
+                            alt="Kavo IA Edición Campeonato M8"
+                            class="showcase-kavo"
+                        >
                         <div>
-                            <div class="author-name">DarkKnight_99</div>
-                            <div class="author-rank"><i class="fas fa-medal"></i> Mítico Honor · Jungla — MLBB</div>
+                            <div class="mc-label">Kavo IA</div>
+                            <div class="mc-sub">Drafts y visión táctica</div>
                         </div>
                     </div>
-                </div>
-                <div class="testimonial-card" data-aos="fade-up" data-aos-delay="100">
-                    <div class="testimonial-stars">
-                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                    </div>
-                    <p>"El Modo Pro de la Pizarra Coach es clave con nuestra escuadra: colocamos los 5v5, elegimos formaciones MLBB, marcamos rotaciones y guardamos en PNG."</p>
-                    <div class="testimonial-author">
-                        <div class="author-avatar">SV</div>
+                    <div class="showcase-stat-chip chip-top-left">
+                        <i class="fas fa-fire"></i>
                         <div>
-                            <div class="author-name">ShadowViper</div>
-                            <div class="author-rank"><i class="fas fa-medal"></i> Gloria Mítica · Coach 5v5 — MLBB</div>
+                            <strong id="heroHeroCount">133+</strong>
+                            <span>Héroes y counters</span>
                         </div>
                     </div>
-                </div>
-                <div class="testimonial-card" data-aos="fade-up" data-aos-delay="200">
-                    <div class="testimonial-stars">
-                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                    </div>
-                    <p>"Poder ver el escalado real por nivel de cada habilidad, los avisos de buff/nerf y consultar counters offline antes de entrar a ranked es comodísimo."</p>
-                    <div class="testimonial-author">
-                        <div class="author-avatar">LF</div>
+                    <div class="showcase-stat-chip chip-bottom-right">
+                        <i class="fas fa-chalkboard-user"></i>
                         <div>
-                            <div class="author-name">LunaFrost</div>
-                            <div class="author-rank"><i class="fas fa-medal"></i> Leyenda I · EXP / Roam — MLBB</div>
+                            <strong>LAN 10</strong>
+                            <span>Pizarra sin internet</span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </section>
+    </header>
 
-    <!-- ========== WEB INTERACTIVE HUB (META, ROSTER, DRAFT NORMAL, COACH NORMAL) ========== -->
+    <!-- ========== WEB INTERACTIVE HUB (PLAYER-FIRST) ========== -->
     <section class="web-hub" id="hub">
         <div class="section-container">
             <div class="section-header" data-aos="fade-up">
                 <span class="section-tag">HERRAMIENTAS EN VIVO</span>
-                <h2 class="section-title">Prueba <span class="text-gradient">MOBA TACTIC</span> en la Web</h2>
-                <p class="section-subtitle">Consulta el Meta del parche actualizado, explora los 133 héroes, arma tu Draft Normal 5v5 y dibuja jugadas en la Pizarra Coach (Modo Normal).</p>
+                <h2 class="section-title">Prueba <span class="text-gradient">MOBA TACTIC</span> ahora mismo</h2>
+                <p class="section-subtitle">Datos sincronizados desde nuestra CDN global: revisa el meta del parche, consulta el roster, simula tu draft 5v5 y traza jugadas en la pizarra.</p>
             </div>
 
             <div class="hub-tabs" role="tablist">
@@ -442,10 +173,10 @@
                     <i class="fas fa-fire"></i> Meta del Parche
                 </button>
                 <button class="hub-tab" data-tab="roster" role="tab">
-                    <i class="fas fa-users"></i> Roster (133)
+                    <i class="fas fa-users"></i> Roster
                 </button>
                 <button class="hub-tab" data-tab="draft" role="tab">
-                    <i class="fas fa-chess-knight"></i> Simulador de Draft <span class="hub-tab-pill">Normal</span>
+                    <i class="fas fa-chess-knight"></i> Draft 5v5 <span class="hub-tab-pill">Normal</span>
                 </button>
                 <button class="hub-tab" data-tab="coach" role="tab">
                     <i class="fas fa-chalkboard-user"></i> Pizarra Coach <span class="hub-tab-pill">Normal</span>
@@ -454,20 +185,26 @@
 
             <!-- TAB 1: META DEL PARCHE -->
             <div class="hub-panel active" id="panel-meta">
-                <div class="meta-head-card" id="metaHeadCard">Cargando datos del parche...</div>
+                <div class="meta-head-card" id="metaHeadCard">Cargando datos del parche en vivo...</div>
+                <div class="news-strip" id="newsStrip" hidden>
+                    <div class="news-strip-head">
+                        <i class="fas fa-newspaper"></i> Noticias y Parches en vivo
+                    </div>
+                    <div class="news-grid" id="newsGrid"></div>
+                </div>
                 <div class="meta-grid-2">
                     <div class="meta-box">
                         <h4><i class="fas fa-ban" style="color:#fb7185;"></i> Top Bans del Meta</h4>
                         <div id="metaBansList"></div>
                     </div>
                     <div class="meta-box">
-                        <h4><i class="fas fa-crown" style="color:#fbbf24;"></i> Mejores Picks por Rol</h4>
+                        <h4><i class="fas fa-crown" style="color:#f5c451;"></i> Mejores Picks por Rol</h4>
                         <div class="role-meta-list" id="metaRolesList"></div>
                     </div>
                 </div>
                 <div class="hub-controls">
-                    <h4 style="margin:0;font-family:var(--font-heading);font-size:0.95rem;color:#fff;">
-                        <i class="fas fa-sliders" style="color:#38bdf8;"></i> Cambios de Balance del Parche
+                    <h4 class="hub-subhead">
+                        <i class="fas fa-sliders"></i> Cambios de Balance del Parche
                     </h4>
                     <div class="hub-pills" style="margin-left:auto;">
                         <button class="hub-pill active" data-meta-filter="all">Todos</button>
@@ -482,7 +219,7 @@
             <!-- TAB 2: ROSTER DE HÉROES -->
             <div class="hub-panel" id="panel-roster">
                 <div class="hub-controls">
-                    <input type="search" id="rosterSearch" class="hub-search" placeholder="Buscar héroe (ej. Hayabusa, Kalea, Obsidia)...">
+                    <input type="search" id="rosterSearch" class="hub-search" placeholder="Buscar héroe (ej. Hayabusa, Kalea, Obsidia, Dori)...">
                     <div class="hub-pills">
                         <button class="hub-pill active" data-roster-role="all">Todos</button>
                         <button class="hub-pill" data-roster-role="jungla">Jungla</button>
@@ -493,11 +230,11 @@
                     </div>
                     <div class="hub-pills">
                         <button class="hub-pill active" data-roster-tier="all">Todos Tiers</button>
-                        <button class="hub-pill" data-roster-tier="Alta">Tier Alta</button>
-                        <button class="hub-pill" data-roster-tier="Media">Tier Media</button>
+                        <button class="hub-pill" data-roster-tier="Alta">Alta</button>
+                        <button class="hub-pill" data-roster-tier="Media">Media</button>
                         <button class="hub-pill" data-roster-tier="Situacional">Situacional</button>
                     </div>
-                    <span id="rosterCount" style="font-size:0.78rem;color:#94a3b8;margin-left:auto;"></span>
+                    <span id="rosterCount" class="roster-count"></span>
                 </div>
                 <div class="roster-grid" id="rosterGrid"></div>
             </div>
@@ -507,9 +244,15 @@
                 <div class="hub-mode-banner">
                     <div>
                         <span class="hub-mode-badge"><i class="fas fa-check-circle"></i> Solo Modo Normal</span>
-                        <span style="margin-left:8px;">Draft clásico 5v5 con 3 bans y 5 picks por equipo.</span>
+                        <span class="hub-mode-desc">Draft clásico 5v5 con 3 bans y 5 picks por equipo.</span>
                     </div>
-                    <a href="#download" class="hub-app-link">Modo Realista, BO5/BO7 Ban Global y Bot Pro en la App →</a>
+                    <a href="#download" class="hub-app-link">Realista, BO5/BO7 Ban Global y Bot Pro en la App →</a>
+                </div>
+                <div class="daily-drafts-strip" id="dailyDraftsStrip" hidden>
+                    <div class="dd-head">
+                        <i class="fas fa-bolt"></i> Drafts recomendados del meta (live)
+                    </div>
+                    <div class="dd-grid" id="dailyDraftsGrid"></div>
                 </div>
                 <div class="draft-turn-bar">
                     <div class="draft-turn-label draft-turn-blue" id="draftTurnLabel">Turno 1/16: Ban 1 · Equipo Azul</div>
@@ -522,7 +265,7 @@
                     <div class="draft-team draft-team-blue">
                         <div class="draft-team-head" style="color:#38bdf8;">
                             <span><i class="fas fa-shield"></i> Equipo Azul</span>
-                            <span style="font-size:0.72rem;color:#94a3b8;">3 Bans · 5 Picks</span>
+                            <span class="draft-sub">3 Bans · 5 Picks</span>
                         </div>
                         <div class="draft-bans-row" id="draftBlueBans"></div>
                         <div class="draft-picks-col" id="draftBluePicks"></div>
@@ -531,7 +274,7 @@
                     <div class="draft-team draft-team-red">
                         <div class="draft-team-head" style="color:#fb7185;">
                             <span><i class="fas fa-shield"></i> Equipo Rojo</span>
-                            <span style="font-size:0.72rem;color:#94a3b8;">3 Bans · 5 Picks</span>
+                            <span class="draft-sub">3 Bans · 5 Picks</span>
                         </div>
                         <div class="draft-bans-row" id="draftRedBans"></div>
                         <div class="draft-picks-col" id="draftRedPicks"></div>
@@ -557,9 +300,9 @@
                 <div class="hub-mode-banner">
                     <div>
                         <span class="hub-mode-badge"><i class="fas fa-check-circle"></i> Solo Modo Normal</span>
-                        <span style="margin-left:8px;">Pizarra táctica rápida: coloca/mueve héroes, pincel, borrador y despliegue 5v5.</span>
+                        <span class="hub-mode-desc">Coloca y mueve héroes, dibuja rotaciones, borra y despliega 5v5.</span>
                     </div>
-                    <a href="#download" class="hub-app-link">Modo Pro, Formaciones, Rastro y Sala Online/LAN en la App →</a>
+                    <a href="#download" class="hub-app-link">Modo Pro, Formaciones, Rastro y Sala LAN 10 en la App →</a>
                 </div>
                 <div class="coach-layout">
                     <div class="coach-sidebar">
@@ -583,14 +326,14 @@
                             <div class="coach-color-row">
                                 <button class="coach-color-dot active" data-coach-color="#38BDF8" style="background:#38BDF8;" aria-label="Azul"></button>
                                 <button class="coach-color-dot" data-coach-color="#FB7185" style="background:#FB7185;" aria-label="Rojo"></button>
-                                <button class="coach-color-dot" data-coach-color="#FBBF24" style="background:#FBBF24;" aria-label="Dorado"></button>
+                                <button class="coach-color-dot" data-coach-color="#F5C451" style="background:#F5C451;" aria-label="Dorado"></button>
                                 <button class="coach-color-dot" data-coach-color="#3DDC84" style="background:#3DDC84;" aria-label="Verde"></button>
                                 <button class="coach-color-dot" data-coach-color="#FFFFFF" style="background:#FFFFFF;" aria-label="Blanco"></button>
                             </div>
                         </div>
                         <div>
                             <div class="coach-group-label">Elegir héroe</div>
-                            <input type="search" id="coachHeroSearch" class="hub-search" style="width:100%;min-width:0;padding:7px 10px;font-size:0.8rem;margin-bottom:8px;" placeholder="Filtrar héroe...">
+                            <input type="search" id="coachHeroSearch" class="hub-search coach-hero-search" placeholder="Filtrar héroe...">
                             <div class="coach-hero-picker" id="coachHeroPicker"></div>
                         </div>
                         <div>
@@ -606,7 +349,7 @@
                         <div class="coach-canvas-wrap">
                             <canvas id="coachCanvas" width="1120" height="660"></canvas>
                         </div>
-                        <p class="coach-hint">Toca o haz clic en el mapa para colocar héroes, arrástralos para moverlos o usa el Pincel para dibujar rotaciones.</p>
+                        <p class="coach-hint">Toca o haz clic en el mapa para colocar héroes, arrástralos para moverlos o usa el Pincel para trazar rotaciones.</p>
                     </div>
                 </div>
             </div>
@@ -614,85 +357,216 @@
     </section>
 
     <!-- Modal de detalle de héroe -->
-    <div class="hub-modal-backdrop" id="heroModalBackdrop">
+    <div class="hub-modal-backdrop" id="heroModalBackdrop" role="dialog" aria-modal="true">
         <div class="hub-modal" id="heroModalBody"></div>
     </div>
 
-    <!-- ========== DOWNLOAD CTA SECTION ========== -->
-    <section class="download-cta" id="download">
-        <div class="download-cta-bg">
-            <div class="cta-orb cta-orb-1"></div>
-            <div class="cta-orb cta-orb-2"></div>
-        </div>
+    <!-- ========== BENTO FEATURES SECTION ========== -->
+    <section class="features" id="features">
         <div class="section-container">
-            <div class="download-content" data-aos="fade-up">
-                <h2 class="section-title">¿Listo Para <span class="text-gradient">Subir en MLBB</span>?</h2>
-                <p class="section-subtitle">Descarga MOBA TACTIC gratis en Android e iOS (iPhone y iPad). Estamos trabajando en la versión oficial de Windows (lanzamiento estimado: 20 de diciembre).</p>
-                
-                <div class="download-cards">
-                    <!-- Android Card -->
-                    <div class="download-card dc-android" data-aos="fade-up" data-aos-delay="0">
-                        <div class="dc-header">
-                            <i class="fab fa-android"></i>
-                            <h3>Android</h3>
-                            <span class="dc-status-pill status-live">Disponible</span>
-                        </div>
-                        <div class="dc-info">
-                            <div class="dc-row"><span>Versión</span><span>0.1.50</span></div>
-                            <div class="dc-row"><span>Tamaño aprox.</span><span>~190 MB</span></div>
-                            <div class="dc-row"><span>Requisitos</span><span>Android 7.0+</span></div>
-                            <div class="dc-row"><span>Juego soportado</span><span>Mobile Legends (MLBB)</span></div>
-                        </div>
-                        <div class="dc-buttons">
-                            <a href="https://github.com/DTR-SNG-535/moba-tactic/releases/download/v0.1.50/MOBA-TACTIC.apk" download="MOBA-TACTIC.apk" class="btn btn-download-card btn-primary-glow">
-                                <i class="fas fa-download"></i> Descargar APK
-                            </a>
-                            <a href="#download" class="btn btn-download-card btn-outline">
-                                <i class="fab fa-google-play"></i> Play Store (Pronto)
-                            </a>
+            <div class="section-header" data-aos="fade-up">
+                <span class="section-tag">ECOSISTEMA TÁCTICO</span>
+                <h2 class="section-title">Diseñado para <span class="text-gradient">jugadores y escuadras</span></h2>
+                <p class="section-subtitle">Cada módulo en la app está optimizado para Mobile Legends: Bang Bang (133+ héroes y 105 ítems), sin relleno y con datos verificados.</p>
+            </div>
+            <div class="bento-grid">
+                <article class="bento-card bento-wide" data-aos="fade-up">
+                    <div class="bento-icon icon-gold"><i class="fas fa-chalkboard"></i></div>
+                    <span class="bento-kicker">Exclusivo App · Normal y Pro</span>
+                    <h3>Pizarra Coach + Sala Colaborativa LAN</h3>
+                    <p>Traza rotaciones 5v5, usa formaciones oficiales, rastro de movimiento, exportación en PNG y colabora hasta con <strong>10 jugadores sin Internet</strong> por Wi-Fi/Hotspot con capas independientes y código QR.</p>
+                </article>
+                <article class="bento-card" data-aos="fade-up" data-aos-delay="60">
+                    <div class="bento-icon icon-cyan"><i class="fas fa-robot"></i></div>
+                    <span class="bento-kicker">IA & Visión</span>
+                    <h3>Kavo IA · Draft y Capturas</h3>
+                    <p>Reconoce héroes en capturas de partida y te ayuda con preguntas rápidas, counters y el draft diario.</p>
+                </article>
+                <article class="bento-card" data-aos="fade-up" data-aos-delay="120">
+                    <div class="bento-icon icon-emerald"><i class="fas fa-wand-magic-sparkles"></i></div>
+                    <span class="bento-kicker">Meta Real</span>
+                    <h3>Builds, Combos y Clips</h3>
+                    <p>Orden real de compra, ítems de cambio, emblemas, hechizos y vistas previas bajo demanda para ahorrar espacio.</p>
+                </article>
+                <article class="bento-card" data-aos="fade-up">
+                    <div class="bento-icon icon-cyan"><i class="fas fa-chess-board"></i></div>
+                    <span class="bento-kicker">Competitivo</span>
+                    <h3>Simulador de Draft</h3>
+                    <p>Practica bans y picks en serpentina, modo realista, BO5/BO7 Ban Global y sugerencias por counter y maestría.</p>
+                </article>
+                <article class="bento-card" data-aos="fade-up" data-aos-delay="60">
+                    <div class="bento-icon icon-rose"><i class="fas fa-calculator"></i></div>
+                    <span class="bento-kicker">Matemática</span>
+                    <h3>Escalado y Simulador de Daño</h3>
+                    <p>Compara crecimiento por nivel de habilidad y mide el impacto real de cada ítem, pasiva y penetración.</p>
+                </article>
+                <article class="bento-card bento-wide" data-aos="fade-up" data-aos-delay="120">
+                    <div class="bento-icon icon-gold"><i class="fas fa-palette"></i></div>
+                    <span class="bento-kicker">Personalización ligera</span>
+                    <h3>Apariencias de Temporada Descargables</h3>
+                    <p>Elige entre Campeonato M8, Navideño, Halloween o San Valentín. En la app ligera tú decides cuáles descargar y guardar para usar sin conexión.</p>
+                </article>
+                <article class="bento-card" data-aos="fade-up">
+                    <div class="bento-icon icon-emerald"><i class="fas fa-map-location-dot"></i></div>
+                    <span class="bento-kicker">Macro</span>
+                    <h3>Mapa Táctico Interactivo</h3>
+                    <p>Timings de Tortuga y Lord, variantes de mapa, rotaciones por fase y drills de minimapa para afilar el reflejo.</p>
+                </article>
+                <article class="bento-card" data-aos="fade-up" data-aos-delay="60">
+                    <div class="bento-icon icon-cyan"><i class="fas fa-compass"></i></div>
+                    <span class="bento-kicker">Adaptativo</span>
+                    <h3>Rutas por Rol y Niveles</h3>
+                    <p>Planes de mejora de Inicial a Experto en EXP, Jungla, Mid, Oro y Roam con diagnóstico en 5 pilares.</p>
+                </article>
+                <article class="bento-card" data-aos="fade-up" data-aos-delay="120">
+                    <div class="bento-icon icon-gold"><i class="fas fa-trophy"></i></div>
+                    <span class="bento-kicker">Sincronización</span>
+                    <h3>Parches y Drafts en Vivo</h3>
+                    <p>Actualizaciones silenciosas con ETag desde <code>cdn.mobatactic.com</code> durante los logos de arranque.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== STATS BAND ========== -->
+    <section class="stats" id="stats">
+        <div class="section-container">
+            <div class="stats-grid">
+                <div class="stat-card" data-aos="fade-up">
+                    <div class="stat-value"><span class="stat-number" data-target="133">0</span><span class="stat-suffix">+</span></div>
+                    <div class="stat-label">Héroes MLBB analizados</div>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="80">
+                    <div class="stat-value"><span class="stat-number" data-target="100">0</span><span class="stat-suffix">+</span></div>
+                    <div class="stat-label">Descargas</div>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="160">
+                    <div class="stat-value"><span class="stat-number" data-target="83">0</span><span class="stat-suffix"> MB</span></div>
+                    <div class="stat-label">APK ligero Android</div>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="240">
+                    <div class="stat-value"><span class="stat-number" data-target="100">0</span><span class="stat-suffix">%</span></div>
+                    <div class="stat-label">Gratis y sin inyección</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== TESTIMONIALS ========== -->
+    <section class="testimonials" id="testimonials">
+        <div class="section-container">
+            <div class="section-header" data-aos="fade-up">
+                <span class="section-tag">COMUNIDAD MLBB</span>
+                <h2 class="section-title">Hecha para <span class="text-gradient">subir de rango</span></h2>
+            </div>
+            <div class="testimonials-grid">
+                <div class="testimonial-card" data-aos="fade-up">
+                    <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p>"Por fin una app de MLBB con las builds en el orden real en que se compran, descripciones claras por ítem y guías con estadísticas según tu rol."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar av-cyan">DK</div>
+                        <div>
+                            <div class="author-name">DarkKnight_99</div>
+                            <div class="author-rank">Mítico Honor · Jungla</div>
                         </div>
                     </div>
-
-                    <!-- Windows Card -->
-                    <div class="download-card dc-windows dc-upcoming" data-aos="fade-up" data-aos-delay="120">
-                        <div class="dc-header">
-                            <i class="fab fa-windows"></i>
-                            <h3>Windows</h3>
-                            <span class="dc-status-pill status-dev">En desarrollo</span>
-                        </div>
-                        <div class="dc-info">
-                            <div class="dc-row"><span>Estado</span><span>Trabajando en PC</span></div>
-                            <div class="dc-row"><span>Lanzamiento</span><span>20 de diciembre</span></div>
-                            <div class="dc-row"><span>Requisitos</span><span>Windows 10 / 11 (64-bit)</span></div>
-                            <div class="dc-row"><span>Formato</span><span>Instalador .EXE</span></div>
-                        </div>
-                        <div class="dc-buttons">
-                            <span class="btn btn-download-card btn-coming-soon" aria-disabled="true">
-                                <i class="fas fa-wrench"></i> En desarrollo · Próximamente
-                            </span>
-                            <span class="dc-dev-note">Actualmente en pruebas de rendimiento y sincronización para PC.</span>
+                </div>
+                <div class="testimonial-card" data-aos="fade-up" data-aos-delay="80">
+                    <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p>"El Modo Pro de la Pizarra Coach es clave con nuestra escuadra: colocamos los 5v5, elegimos formaciones MLBB, marcamos rotaciones y guardamos en PNG."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar av-gold">SV</div>
+                        <div>
+                            <div class="author-name">ShadowViper</div>
+                            <div class="author-rank">Gloria Mítica · Coach 5v5</div>
                         </div>
                     </div>
+                </div>
+                <div class="testimonial-card" data-aos="fade-up" data-aos-delay="160">
+                    <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p>"Poder ver el escalado real por nivel de cada habilidad, los avisos de buff/nerf y consultar counters offline antes de entrar a ranked es comodísimo."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar av-rose">LF</div>
+                        <div>
+                            <div class="author-name">LunaFrost</div>
+                            <div class="author-rank">Leyenda I · EXP / Roam</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-                    <!-- iOS Card -->
-                    <div class="download-card dc-ios" data-aos="fade-up" data-aos-delay="240">
-                        <div class="dc-header">
-                            <i class="fab fa-apple"></i>
-                            <h3>iOS</h3>
-                            <span class="dc-status-pill status-live">Disponible</span>
-                        </div>
-                        <div class="dc-info">
-                            <div class="dc-row"><span>Versión</span><span>0.1.50</span></div>
-                            <div class="dc-row"><span>Tamaño aprox.</span><span>~268 MB</span></div>
-                            <div class="dc-row"><span>Requisitos</span><span>iOS 14.0+ (iPhone / iPad)</span></div>
-                            <div class="dc-row"><span>Formato</span><span>App iOS (.IPA)</span></div>
-                        </div>
-                        <div class="dc-buttons">
-                            <a href="https://github.com/DTR-SNG-535/moba-tactic/releases/download/v0.1.50/MOBA-TACTIC.ipa" download="MOBA-TACTIC.ipa" class="btn btn-download-card btn-primary-glow">
-                                <i class="fas fa-download"></i> Descargar IPA
-                            </a>
-                            <span class="dc-dev-note">Instálalo en iPhone o iPad con AltStore, Sideloadly o Scarlet (App Store pronto).</span>
-                        </div>
+    <!-- ========== DOWNLOAD SECTION ========== -->
+    <section class="download-cta" id="download">
+        <div class="section-container">
+            <div class="section-header" data-aos="fade-up">
+                <span class="section-tag">DESCARGAS OFICIALES</span>
+                <h2 class="section-title">Lleva <span class="text-gradient">MOBA TACTIC</span> contigo</h2>
+                <p class="section-subtitle">Gratis para Android e iOS. Sin cuentas obligatorias ni anuncios invasivos.</p>
+            </div>
+
+            <div class="download-cards">
+                <!-- Android Card -->
+                <div class="download-card dc-featured" data-aos="fade-up">
+                    <div class="dc-header">
+                        <div class="dc-plat"><i class="fab fa-android"></i><h3>Android</h3></div>
+                        <span class="dc-status-pill status-live">Disponible</span>
+                    </div>
+                    <p class="dc-summary">Edición ligera con carga inteligente y caché offline automática.</p>
+                    <div class="dc-info">
+                        <div class="dc-row"><span>Versión</span><span>0.1.54</span></div>
+                        <div class="dc-row"><span>Tamaño APK</span><span>~83 MB</span></div>
+                        <div class="dc-row"><span>Requisitos</span><span>Android 7.0+</span></div>
+                        <div class="dc-row"><span>Temas / Clips</span><span>Bajo demanda + caché</span></div>
+                    </div>
+                    <div class="dc-buttons">
+                        <a href="https://cdn.mobatactic.com/releases/MOBA-TACTIC-latest.apk" download="MOBA-TACTIC.apk" class="btn btn-download-card btn-primary">
+                            <i class="fas fa-download"></i> Descargar APK (83 MB)
+                        </a>
+                        <span class="dc-dev-note">Descarga directa desde cdn.mobatactic.com · Play Store próximamente.</span>
+                    </div>
+                </div>
+
+                <!-- iOS Card -->
+                <div class="download-card" data-aos="fade-up" data-aos-delay="80">
+                    <div class="dc-header">
+                        <div class="dc-plat"><i class="fab fa-apple"></i><h3>iOS</h3></div>
+                        <span class="dc-status-pill status-live">Disponible</span>
+                    </div>
+                    <p class="dc-summary">Paquete completo para iPhone y iPad mediante instalación sideload.</p>
+                    <div class="dc-info">
+                        <div class="dc-row"><span>Versión</span><span>0.1.50</span></div>
+                        <div class="dc-row"><span>Tamaño IPA</span><span>~268 MB</span></div>
+                        <div class="dc-row"><span>Requisitos</span><span>iOS 14.0+</span></div>
+                        <div class="dc-row"><span>Formato</span><span>.IPA</span></div>
+                    </div>
+                    <div class="dc-buttons">
+                        <a href="https://github.com/DTR-SNG-535/moba-tactic/releases/download/v0.1.50/MOBA-TACTIC.ipa" download="MOBA-TACTIC.ipa" class="btn btn-download-card btn-outline">
+                            <i class="fas fa-download"></i> Descargar IPA
+                        </a>
+                        <span class="dc-dev-note">Instálalo con AltStore, Sideloadly o Scarlet (App Store pronto).</span>
+                    </div>
+                </div>
+
+                <!-- Windows Card -->
+                <div class="download-card dc-upcoming" data-aos="fade-up" data-aos-delay="160">
+                    <div class="dc-header">
+                        <div class="dc-plat"><i class="fab fa-windows"></i><h3>Windows</h3></div>
+                        <span class="dc-status-pill status-dev">Próximamente</span>
+                    </div>
+                    <p class="dc-summary">Versión de escritorio en pruebas de rendimiento y sincronización.</p>
+                    <div class="dc-info">
+                        <div class="dc-row"><span>Estado</span><span>Beta interna</span></div>
+                        <div class="dc-row"><span>Requisitos</span><span>Windows 10 / 11 (64-bit)</span></div>
+                        <div class="dc-row"><span>Formato</span><span>Instalador .EXE</span></div>
+                        <div class="dc-row"><span>Mientras tanto</span><span>Usa el Hub Web arriba</span></div>
+                    </div>
+                    <div class="dc-buttons">
+                        <a href="#hub" class="btn btn-download-card btn-coming-soon">
+                            <i class="fas fa-globe"></i> Usar herramientas en la web
+                        </a>
+                        <span class="dc-dev-note">Publicaremos el instalador oficial aquí cuando concluyan las pruebas.</span>
                     </div>
                 </div>
             </div>
@@ -704,25 +578,16 @@
         <div class="section-container">
             <div class="section-header" data-aos="fade-up">
                 <span class="section-tag">FAQ</span>
-                <h2 class="section-title">Preguntas <span class="text-gradient">Frecuentes</span></h2>
+                <h2 class="section-title">Preguntas <span class="text-gradient">frecuentes</span></h2>
             </div>
             <div class="faq-list" data-aos="fade-up">
                 <div class="faq-item">
                     <button class="faq-question">
-                        <span>¿Por qué por ahora solo tiene datos de Mobile Legends: Bang Bang?</span>
+                        <span>¿Por qué el APK de Android ahora pesa solo ~83 MB?</span>
                         <i class="fas fa-chevron-down"></i>
                     </button>
                     <div class="faq-answer">
-                        <p>Por el momento MOBA TACTIC está centrado al 100% en Mobile Legends: Bang Bang para ofrecer la mejor precisión en sus 133 héroes, 105 ítems, emblemas, counters, simulador de daño y Pizarra Coach. Más adelante evaluaremos añadir otros MOBAs.</p>
-                    </div>
-                </div>
-                <div class="faq-item">
-                    <button class="faq-question">
-                        <span>¿MOBA TACTIC es gratis?</span>
-                        <i class="fas fa-chevron-down"></i>
-                    </button>
-                    <div class="faq-answer">
-                        <p>Sí, MOBA TACTIC es gratuito y te da acceso completo a la biblioteca de héroes, builds con ítems de cambio, mapa interactivo, simulador de daño y ambos modos de la Pizarra Coach (Normal y Pro).</p>
+                        <p>Los retratos HD, banners, clips de habilidades y apariencias de temporada se alojan en nuestra CDN global (<code>cdn.mobatactic.com</code>). La app los descarga una sola vez bajo demanda y los guarda en caché local para abrirlos al instante y sin conexión después.</p>
                     </div>
                 </div>
                 <div class="faq-item">
@@ -731,7 +596,16 @@
                         <i class="fas fa-chevron-down"></i>
                     </button>
                     <div class="faq-answer">
-                        <p>Es 100% seguro. MOBA TACTIC NO modifica archivos de Mobile Legends, NO inyecta código ni lee datos en vivo del cliente del juego. Funciona de forma totalmente independiente como guía táctica y pizarra estratégica.</p>
+                        <p>100% seguro. MOBA TACTIC NO modifica archivos de Mobile Legends, NO inyecta código ni lee memoria del juego. Es una guía táctica y pizarra estratégica completamente independiente.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>¿Cómo funcionan las apariencias de temporada?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>En <strong>Ajustes → Temas de temporada</strong> encontrarás Campeonato M8, Navideño, Halloween y San Valentín. En la edición ligera cada tema muestra un ícono de descarga y su peso para que tú elijas cuáles bajar y usar offline.</p>
                     </div>
                 </div>
                 <div class="faq-item">
@@ -740,7 +614,7 @@
                         <i class="fas fa-chevron-down"></i>
                     </button>
                     <div class="faq-answer">
-                        <p>Sí. Todos los héroes, builds, descripciones de ítems, guías por rol con estadísticas comparativas, seguimiento de progreso (modo claro y oscuro) y la Pizarra Coach funcionan directamente en tu dispositivo aunque no tengas conexión.</p>
+                        <p>Sí. Todos los datos tácticos, iconos base de héroes, ítems, builds, drills, Sala LAN (hasta 10 jugadores) y la Pizarra Coach funcionan offline; y cualquier retrato, habilidad o tema que ya hayas visto o descargado queda guardado en caché local.</p>
                     </div>
                 </div>
                 <div class="faq-item">
@@ -749,7 +623,7 @@
                         <i class="fas fa-chevron-down"></i>
                     </button>
                     <div class="faq-answer">
-                        <p>El Modo Normal ofrece una pizarra vertical rápida con pincel, borrador y despliegue 5v5. El Modo Pro expande el tablero en horizontal y desbloquea formaciones tácticas de MLBB, formas geométricas, rastro de héroes, contador 00:00 y exportación a PNG.</p>
+                        <p>El Modo Normal ofrece una pizarra rápida con pincel, borrador y despliegue 5v5 (disponible también aquí en la web). El Modo Pro en la app abre el tablero horizontal con formaciones, formas geométricas, rastro, cronómetro y exportación en PNG.</p>
                     </div>
                 </div>
             </div>
@@ -758,58 +632,47 @@
 
     <!-- ========== FOOTER ========== -->
     <footer class="footer">
-        <div class="footer-top">
-            <div class="section-container">
-                <div class="footer-grid">
-                    <div class="footer-brand">
-                        <a href="#" class="nav-logo">
-                            <div class="logo-icon">
-                                <img src="assets/img/app-icon.png" alt="MOBA TACTIC" class="logo-img">
-                            </div>
-                            <span class="logo-text">MOBA<span class="logo-accent">TACTIC</span></span>
-                        </a>
-                        <p>Guía táctica y pizarra estratégica enfocada por ahora en jugadores de Mobile Legends: Bang Bang.</p>
-                        <div class="footer-socials">
-                            <a href="#" aria-label="Discord"><i class="fab fa-discord"></i></a>
-                            <a href="#" aria-label="Twitter"><i class="fab fa-x-twitter"></i></a>
-                            <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
-                            <a href="#" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
-                            <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                        </div>
+        <div class="section-container footer-grid">
+            <div class="footer-brand">
+                <a href="#hero" class="nav-logo">
+                    <div class="logo-icon">
+                        <img src="assets/img/app-icon.png" alt="MOBA TACTIC" class="logo-img">
                     </div>
-                    <div class="footer-links-group">
-                        <h4>App</h4>
-                        <ul>
-                            <li><a href="#features">Funciones</a></li>
-                            <li><a href="#games">Soporte MLBB</a></li>
-                            <li><a href="#stats">Contenido</a></li>
-                            <li><a href="#download">Descargar</a></li>
-                        </ul>
-                    </div>
-                    <div class="footer-links-group">
-                        <h4>Apartados</h4>
-                        <ul>
-                            <li><a href="#features">Builds y Combos</a></li>
-                            <li><a href="#features">Counters y Draft</a></li>
-                            <li><a href="#features">Mapa MLBB</a></li>
-                            <li><a href="#features">Pizarra Coach</a></li>
-                        </ul>
-                    </div>
-                    <div class="footer-links-group">
-                        <h4>Información</h4>
-                        <ul>
-                            <li><a href="#faq">Seguridad</a></li>
-                            <li><a href="#faq">Preguntas Frecuentes</a></li>
-                            <li><a href="#testimonials">Comunidad</a></li>
-                            <li><a href="#download">Descargar APK</a></li>
-                        </ul>
-                    </div>
-                </div>
+                    <span class="logo-text">MOBA<span>TACTIC</span></span>
+                </a>
+                <p>Plataforma táctica y pizarra estratégica independiente para jugadores y coaches de Mobile Legends: Bang Bang.</p>
+                <div class="footer-domain-badge"><i class="fas fa-lock"></i> mobatactic.com · Sitio oficial</div>
+            </div>
+            <div class="footer-links-group">
+                <h4>Herramientas</h4>
+                <ul>
+                    <li><a href="#hub">Meta del Parche</a></li>
+                    <li><a href="#hub">Roster de Héroes</a></li>
+                    <li><a href="#hub">Simulador de Draft</a></li>
+                    <li><a href="#hub">Pizarra Coach</a></li>
+                </ul>
+            </div>
+            <div class="footer-links-group">
+                <h4>Plataformas</h4>
+                <ul>
+                    <li><a href="https://cdn.mobatactic.com/releases/MOBA-TACTIC-latest.apk" download="MOBA-TACTIC.apk">Android APK (83 MB)</a></li>
+                    <li><a href="https://github.com/DTR-SNG-535/moba-tactic/releases/download/v0.1.50/MOBA-TACTIC.ipa" download="MOBA-TACTIC.ipa">iOS IPA</a></li>
+                    <li><a href="#download">Windows (Pronto)</a></li>
+                </ul>
+            </div>
+            <div class="footer-links-group">
+                <h4>Recursos</h4>
+                <ul>
+                    <li><a href="#features">Funciones</a></li>
+                    <li><a href="#stats">Estadísticas</a></li>
+                    <li><a href="#faq">Seguridad & FAQ</a></li>
+                </ul>
             </div>
         </div>
         <div class="footer-bottom">
-            <div class="section-container">
-                <p>&copy; 2026 MOBA TACTIC. Todos los derechos reservados. Proyecto independiente; no estamos afiliados a MOONTON Games ni a terceros.</p>
+            <div class="section-container footer-bottom-row">
+                <p>&copy; 2026 MOBA TACTIC · SNG. Todos los derechos reservados.</p>
+                <p class="footer-disclaimer">Proyecto independiente; no afiliado ni respaldado por MOONTON Games.</p>
             </div>
         </div>
     </footer>

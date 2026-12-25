@@ -855,3 +855,237 @@
         grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 }
+
+/* ==========================================================================
+   Imperial Obsidian · Gold · Cyan Theme Alignment (2026 Refresh)
+   ========================================================================== */
+.web-hub {
+    padding: 56px 0 88px;
+}
+
+.hub-tab {
+    background: rgba(12, 18, 30, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+    color: #94a3b8;
+    border-radius: 12px;
+}
+
+.hub-tab:hover {
+    border-color: rgba(245, 196, 81, 0.45);
+    color: #fff;
+}
+
+.hub-tab.active {
+    background: linear-gradient(135deg, rgba(245, 196, 81, 0.18), rgba(56, 189, 248, 0.14));
+    border-color: rgba(245, 196, 81, 0.65);
+    color: #ffd978;
+    box-shadow: 0 10px 26px rgba(245, 196, 81, 0.14);
+}
+
+.hub-panel {
+    background: rgba(11, 16, 28, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(14px);
+    border-radius: 22px;
+}
+
+.hub-mode-banner {
+    background: rgba(245, 196, 81, 0.06);
+    border-color: rgba(245, 196, 81, 0.24);
+}
+
+.hub-mode-desc { margin-left: 8px; }
+.hub-subhead {
+    margin: 0;
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+    font-size: 0.96rem;
+    color: #fff;
+}
+.hub-subhead i { color: #f5c451; margin-right: 6px; }
+.roster-count { font-size: 0.78rem; color: #94a3b8; margin-left: auto; font-variant-numeric: tabular-nums; }
+.draft-sub { font-size: 0.72rem; color: #94a3b8; }
+.coach-hero-search { width: 100%; min-width: 0; padding: 7px 10px; font-size: 0.8rem; margin-bottom: 8px; }
+
+.hub-pill.active {
+    background: rgba(245, 196, 81, 0.16);
+    border-color: rgba(245, 196, 81, 0.55);
+    color: #ffd978;
+}
+
+.daily-drafts-strip {
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(245, 196, 81, 0.07), rgba(56, 189, 248, 0.05));
+    border: 1px solid rgba(245, 196, 81, 0.22);
+}
+
+.dd-head {
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #ffd978;
+    letter-spacing: 0.03em;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dd-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.dd-card {
+    background: rgba(6, 9, 15, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.dd-title { font-weight: 700; font-size: 0.86rem; color: #fff; }
+.dd-summary { font-size: 0.74rem; color: #94a3b8; line-height: 1.4; flex: 1; }
+.dd-picks { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.dd-pick {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid rgba(245, 196, 81, 0.35);
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.dd-pick:hover { transform: scale(1.08); border-color: #ffd978; }
+.dd-pick img { width: 100%; height: 100%; object-fit: cover; }
+
+/* HD Banner Header in Hero Detail Modal */
+.hub-modal {
+    position: relative;
+    overflow: hidden;
+    background: #0c121e;
+    border: 1px solid rgba(245, 196, 81, 0.32);
+    padding: 0 22px 22px;
+}
+
+.hub-modal-banner {
+    position: relative;
+    height: 132px;
+    margin: 0 -22px -44px;
+    background: linear-gradient(135deg, #162138, #0c121e);
+    overflow: hidden;
+}
+
+.hub-modal-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    opacity: 0.82;
+}
+
+.hub-modal-banner-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(12, 18, 30, 0.15) 0%, rgba(12, 18, 30, 0.96) 100%);
+}
+
+.hub-modal-head {
+    position: relative;
+    z-index: 2;
+}
+
+.meta-head-card {
+    background: linear-gradient(135deg, rgba(245, 196, 81, 0.08), rgba(56, 189, 248, 0.05));
+    border-color: rgba(245, 196, 81, 0.25);
+}
+
+.meta-tag {
+    background: rgba(245, 196, 81, 0.18);
+    color: #ffd978;
+    border-color: rgba(245, 196, 81, 0.4);
+}
+
+.ban-bar-track, .role-pick-wr { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 900px) {
+    .dd-grid { grid-template-columns: 1fr; }
+}
+
+/* Live News & Patch Notes Strip */
+.news-strip {
+    margin: 16px 0 18px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(6, 9, 15, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.news-strip-head {
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #ffd978;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.news-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.news-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(13, 19, 32, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+    text-decoration: none;
+}
+
+.news-card:hover {
+    border-color: rgba(245, 196, 81, 0.45);
+    transform: translateY(-2px);
+}
+
+.news-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.news-tag {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #e2e8f0;
+}
+.nt-parche { color: #ffd978; border-color: rgba(245, 196, 81, 0.4); background: rgba(245, 196, 81, 0.12); }
+.nt-meta { color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.12); }
+.nt-evento { color: #34d399; border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.12); }
+.nt-app { color: #c084fc; border-color: rgba(192, 132, 252, 0.4); background: rgba(192, 132, 252, 0.12); }
+
+.news-date { font-size: 0.7rem; color: #64748b; font-variant-numeric: tabular-nums; }
+.news-title { font-size: 0.86rem; font-weight: 700; color: #fff; line-height: 1.3; }
+.news-summary { font-size: 0.76rem; color: #94a3b8; line-height: 1.45; }
+
+@media (max-width: 720px) {
+    .news-grid { grid-template-columns: 1fr; }
+}

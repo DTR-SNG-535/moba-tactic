@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-24",
+  "patch": "2.2.38",
+  "items": [
+    {
+      "id": "patch-2-2-38",
+      "date": "2026-12-16",
+      "tag": "parche",
+      "patch": "2.2.38",
+      "title": "Parche 2.2.38 · Temporada 43 «Whimsical Tour»",
+      "summary": "Debut de Dori (#134, Maga Mid Lane · Poke/Control), reforma de Carril EXP (súbdito de asedio min 2–5), Protección de Jungla ampliada (2→5 min), Retribución escalada por minuto y 40 ajustes oficiales (27 buffs, 7 nerfs, 6 ajustes).",
+      "url": "https://mobile-legends.fandom.com/wiki/Patch_Notes_2.2.38"
+    },
+    {
+      "id": "meta-s43-dic",
+      "date": "2026-12-24",
+      "tag": "meta",
+      "patch": "2.2.38",
+      "title": "Bans dominantes en Mítico/Gloria (dic 2026)",
+      "summary": "Hirara (83,5% ban), Marcel (68,3–86,3% ban · 56,9% WR), Obsidia (66,5%), Masha (62,5% · 59,1% WR) y Sun (61,1%) encabezan la prioridad competitiva. Dori ronda 45–54% de ban inicial.",
+      "url": "https://mobatactic.com/#hub"
+    },
+    {
+      "id": "eventos-s43-dic",
+      "date": "2026-12-24",
+      "tag": "evento",
+      "patch": "2.2.38",
+      "title": "Nuevos modos S43 y Skin de Temporada",
+      "summary": "Abre Bang Bang Mode (5v5 rápido con variantes Overdrive y Skill Draft) y Frozen Sea Showdown (4v4 Franco). Skin de Temporada: Khufra «Conde de las Maldiciones».",
+      "url": "https://mobatactic.com/"
+    },
+    {
+      "id": "app-v0-1-54",
+      "date": "2026-12-24",
+      "tag": "app",
+      "patch": "2.2.38",
+      "title": "MOBA TACTIC v0.1.54 · APK ligero (83 MB) y datos en vivo",
+      "summary": "Nueva arquitectura en cdn.mobatactic.com: retratos HD, habilidades y temas de temporada descargables bajo demanda con caché offline, además de sincronización OTA de noticias y parches.",
+      "url": "https://mobatactic.com/#download"
+    }
+  ]
+}

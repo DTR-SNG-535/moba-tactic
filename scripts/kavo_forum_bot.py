@@ -1,0 +1,853 @@
+"""Kavo · Bot curador de noticias, videos e imágenes para MOBACHAT (Foro de MOBA TACTIC).
+
+Fuentes verificadas (sin scraping agresivo ni API keys obligatorias):
+  1. RSS oficial YouTube · Mobile Legends: Bang Bang (UCqmld-BIYME2i_ooRTo1EOg)
+  2. RSS oficial YouTube · MLBB eSports (UCMncR-XXNXhMyJELEgCrHlg)
+  3. API oficial de MediaWiki · Patch Notes en Fandom (filtra Advance Server)
+  4. Noticias curadas en `data/news.json` (opcional)
+
+Seguridad y transparencia:
+  - Identidad clara de bot: `Kavo · Radar MLBB` (`@kavotactic`).
+  - No descarga ni resube videos con derechos de autor: usa `youtube_id` (embed oficial).
+  - Deduplica contra `forum_posts` en vivo y contra `data/kavo_bot_state.json`.
+  - Límite antispam por defecto: máx. 2 publicaciones por ejecución.
+  - Redacción opcional con Gemini (`GEMINI_API_KEY`, Interactions REST `gemini-3.5-flash-lite`);
+    sin clave usa plantilla limpia en español sin inventar datos.
+  - `SUPABASE_SERVICE_ROLE_KEY` se lee SOLO de variables de entorno (GitHub Secrets);
+    jamás debe ir en código ni en el APK.
+
+Uso:
+  python scripts/kavo_forum_bot.py --dry-run --max-posts 4
+  python scripts/kavo_forum_bot.py --publish --max-posts 2
+"""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+import html
+import json
+import os
+from pathlib import Path
+import re
+import ssl
+import sys
+from typing import Any
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parent.parent
+STATE_FILE = ROOT / "data" / "kavo_bot_state.json"
+NEWS_FILE = ROOT / "data" / "news.json"
+
+DEFAULT_SUPABASE_URL = "https://gepaqivrewsylvjxmxtd.supabase.co"
+DEFAULT_SUPABASE_PUBLIC_KEY = "sb_publishable_yNgfySm04RfQuUzrilk7Mw_96WNGE7S"
+
+KAVO_AUTHOR_NAME = "Kavo · Radar MLBB"
+KAVO_HANDLE = "@kavotactic"
+KAVO_AVATAR_COLOR = "#38BDF8"
+
+YOUTUBE_FEEDS: tuple[tuple[str, str, str, str], ...] = (
+    # Canales oficiales en español y creadores hispanohablantes destacados (prioridad ES)
+    (
+        "UCpmG0gEnkVPx8-JhYRrDmbg",
+        "Mobile Legends: Bang Bang Español",
+        "mlbb_latam",
+        "es",
+    ),
+    (
+        "UCGDBvV0HAzYAbtkC4Ao1Dbw",
+        "Joyami",
+        "creator_es",
+        "es",
+    ),
+    (
+        "UC4QwU-7q5WVICx8qOsM6r1g",
+        "MOBADOS",
+        "creator_es",
+        "es",
+    ),
+    # Canales oficiales globales (M8 / novedades globales) y creador global de filtraciones
+    (
+        "UCqmld-BIYME2i_ooRTo1EOg",
+        "Mobile Legends: Bang Bang",
+        "mlbb_oficial",
+        "en",
+    ),
+    (
+        "UCMncR-XXNXhMyJELEgCrHlg",
+        "MLBB eSports",
+        "mlbb_esports",
+        "en",
+    ),
+    (
+        "UCj2Q_Jm7zms5cbw8kTtMapw",
+        "Kazuki Official",
+        "creator_en",
+        "en",
+    ),
+)
+
+FANDOM_API_URL = (
+    "https://mobile-legends.fandom.com/api.php"
+    "?action=query&list=categorymembers&cmtitle=Category:Patch_Notes"
+    "&cmsort=timestamp&cmdir=desc&cmlimit=15&format=json"
+)
+
+INTERACTIONS_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
+INTERACTIONS_API_REVISION = "2026-05-20"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+_USER_AGENT = "MOBA-TACTIC-KavoBot/1.0 (+https://mobatactic.com)"
+_PATCH_RE = re.compile(r"(\d+\.\d+\.\d+[a-zA-Z]?)")
+_VER_TUPLE_RE = re.compile(r"(\d+)\.(\d+)\.(\d+)([a-zA-Z]*)")
+_OG_IMAGE_RE = re.compile(
+    r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\'](https://[^"\']+)["\']',
+    re.IGNORECASE,
+)
+_YOUTUBE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
+
+
+@dataclass
+class CandidateItem:
+    dedup_key: str
+    source_kind: str  # "youtube" | "patch" | "news"
+    source_name: str
+    source_url: str
+    published_at: datetime
+    raw_title: str
+    raw_summary: str
+    category: str
+    banner_tag: str
+    banner_title: str
+    youtube_id: str = ""
+    youtube_author: str = ""
+    image_url: str = ""
+    score: int = 0
+    draft_title: str = ""
+    draft_body: str = ""
+    extra: dict[str, Any] = field(default_factory=dict)
+
+
+def _ssl_context() -> ssl.SSLContext:
+    try:
+        import certifi  # type: ignore
+
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        return ssl.create_default_context()
+
+
+def _http_get(url: str, *, headers: dict[str, str] | None = None, timeout_s: float = 15.0) -> bytes:
+    hdrs = {"User-Agent": _USER_AGENT}
+    if headers:
+        hdrs.update(headers)
+    req = urllib.request.Request(url, headers=hdrs)
+    with urllib.request.urlopen(req, timeout=timeout_s, context=_ssl_context()) as resp:
+        return resp.read()
+
+
+def _http_json(
+    method: str,
+    url: str,
+    *,
+    headers: dict[str, str] | None = None,
+    body: dict[str, Any] | None = None,
+    timeout_s: float = 15.0,
+) -> tuple[int, Any]:
+    hdrs = {"User-Agent": _USER_AGENT, "Accept": "application/json"}
+    if headers:
+        hdrs.update(headers)
+    data = None
+    if body is not None:
+        hdrs["Content-Type"] = "application/json"
+        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(url, data=data, headers=hdrs, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_s, context=_ssl_context()) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+            return resp.status, (json.loads(raw) if raw.strip() else None)
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8", errors="replace")
+        try:
+            parsed = json.loads(raw) if raw.strip() else None
+        except Exception:
+            parsed = raw
+        return exc.code, parsed
+
+
+def parse_ver(label: str) -> tuple[int, int, int, str]:
+    m = _VER_TUPLE_RE.search(str(label or ""))
+    if not m:
+        return (0, 0, 0, "")
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4).lower())
+
+
+def _parse_iso(raw: str) -> datetime:
+    text = (raw or "").strip()
+    if text:
+        try:
+            norm = text.replace("Z", "+00:00")
+            if len(norm) == 10 and norm[4] == "-":
+                norm += "T12:00:00+00:00"
+            dt = datetime.fromisoformat(norm)
+            return dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+        except Exception:
+            pass
+    return datetime.now(timezone.utc)
+
+
+_PROMO_LINE_RE = re.compile(
+    r"(diamantes?\s+gratis|diamantes?\s+m[aá]s\s+baratos|c[oó]digo.*descuento|descuento|grupo\s+de\s+vicio|"
+    r"grupo\s+de\s+trading|trading\s+oficial|whatsapp|discord|instagram|tiktok|facebook|twitter|telegram|"
+    r"s[ií]gueme|suscr[ií]b|sorteo|premios|recarga|patrocin|sponsor|mi\s+tienda|use\s+code|col[oó]cate\s+auriculares|"
+    r"directos?\s+en|twich|twitch|kick\.com|paypal|donate|donaci[oó]n|"
+    r"id\s+mobile\s+legends|m[uú]sica\s+sin\s+copyright|music\s+by|no\s+copyright|background\s+music)",
+    re.IGNORECASE,
+)
+
+
+def _clean_text(raw: str, *, strip_promo: bool = False) -> str:
+    txt = html.unescape(raw or "")
+    txt = re.sub(r"https?://\S+", "", txt)
+    txt = re.sub(r"#\w+", "", txt)
+    if strip_promo:
+        kept: list[str] = []
+        for ln in txt.splitlines():
+            clean_ln = ln.strip()
+            if not clean_ln:
+                continue
+            if _PROMO_LINE_RE.search(clean_ln):
+                continue
+            # Evitar líneas dominadas por emojis/flechas promocionales sin contenido real
+            alpha_cnt = sum(1 for ch in clean_ln if ch.isalpha())
+            if alpha_cnt < 8:
+                continue
+            kept.append(clean_ln)
+        txt = "\n".join(kept)
+    txt = re.sub(r"[ \t\r]+", " ", txt)
+    txt = re.sub(r"\n{3,}", "\n\n", txt)
+    return txt.strip()
+
+
+def _has_any_word(text: str, words: tuple[str, ...]) -> bool:
+    for w in words:
+        if re.search(rf"(?<![a-z0-9áéíóúñ]){re.escape(w)}(?![a-z0-9áéíóúñ])", text):
+            return True
+    return False
+
+
+def _classify(title: str, desc: str, source_tag: str) -> tuple[str, str, int]:
+    """Devuelve `(category, banner_tag, relevance_score)` usando límites de palabra reales."""
+    t_low = (title or "").lower()
+    blob = f"{t_low} {(desc or '').lower()}"
+    if source_tag == "mlbb_esports" or _has_any_word(
+        t_low if source_tag in ("creator_es", "creator_en") else blob,
+        ("m8", "world championship", "mpl", "wild card", "esports", "team falcons", "navi", "fnatic", "onic", "rrq", "liquid"),
+    ):
+        return "m8", "ESPORTS · MUNDIAL M8", 92
+    if _has_any_word(
+        t_low if source_tag in ("creator_es", "creator_en") else blob,
+        ("patch", "parche", "miniparche", "balance", "adjustment", "ajustes", "revamp", "buff", "buffs", "nerf", "nerfs", "patch notes", "update notes"),
+    ):
+        return "parches", "PARCHES Y ACTUALIZACIONES", 90
+    if _has_any_word(
+        t_low,
+        ("skin", "skins", "starlight", "collector", "exquisite", "avatar", "collab", "colaboración", "katara", "aang", "zodiac", "epic", "free skin", "friend fest", "spongebob", "m-pass", "customization", "personalización", "leyenda de aang"),
+    ):
+        return "skins", "SKINS Y EVENTOS", 86
+    if _has_any_word(
+        t_low,
+        ("hero spotlight", "new hero", "nuevo héroe", "guide", "guía", "combo", "combos", "build", "builds", "strategy", "estrategia", "dori", "skill draft", "bang bang mode", "bonds", "top 1 global", "top global", "meta", "tier list"),
+    ):
+        return "estrategia", "HÉROES, MODOS Y META", 82
+    return "videos", "VIDEO · MLBB", 70
+
+
+def _short_banner_title(title: str) -> str:
+    clean = re.sub(r"\s*\|\s*Mobile Legends.*$", "", title, flags=re.IGNORECASE).strip()
+    clean = re.sub(r"[^\w\s:·\-&!¡¿?\"'áéíóúÁÉÍÓÚñÑ]", "", clean).strip()
+    return (clean[:36] + "…") if len(clean) > 37 else clean.upper()
+
+
+def fetch_youtube_candidates(cutoff: datetime) -> list[CandidateItem]:
+    items: list[CandidateItem] = []
+    ns = {
+        "a": "http://www.w3.org/2005/Atom",
+        "yt": "http://www.youtube.com/xml/schemas/2015",
+        "m": "http://search.yahoo.com/mrss/",
+    }
+    for channel_id, channel_name, source_tag, lang in YOUTUBE_FEEDS:
+        url = f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
+        try:
+            raw = _http_get(url, timeout_s=18.0)
+            root = ET.fromstring(raw)
+        except Exception as exc:
+            print(f"[WARN] RSS YouTube ({channel_name}) falló: {exc}")
+            continue
+        for entry in root.findall("a:entry", ns):
+            vid = (entry.findtext("yt:videoId", "", ns) or "").strip()
+            if not _YOUTUBE_ID_RE.match(vid):
+                continue
+            title = (entry.findtext("a:title", "", ns) or "").strip()
+            pub = _parse_iso(entry.findtext("a:published", "", ns) or "")
+            if pub < cutoff:
+                continue
+            desc = _clean_text(entry.findtext("m:group/m:description", "", ns) or "", strip_promo=True)
+            thumb_el = entry.find("m:group/m:thumbnail", ns)
+            thumb = thumb_el.attrib.get("url", "") if thumb_el is not None else ""
+            if not thumb:
+                thumb = f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
+            stats_el = entry.find("m:group/m:community/m:statistics", ns)
+            views = int(stats_el.attrib.get("views", "0")) if (stats_el is not None and stats_el.attrib.get("views", "").isdigit()) else 0
+            # Limpia hashtags y sufijos repetidos del título
+            clean_title = re.sub(r"#\w+", "", title)
+            clean_title = re.sub(r"\s*\|\s*Mobile Legends:\s*Bang Bang\s*$", "", clean_title, flags=re.IGNORECASE)
+            clean_title = re.sub(r"\s{2,}", " ", clean_title).strip(" -|")
+            cat, btag, base_score = _classify(clean_title, desc, source_tag)
+            # Prioriza canales y creadores en español + recencia y vistas
+            lang_bonus = 10 if lang == "es" else 0
+            age_h = max(0.0, (datetime.now(timezone.utc) - pub).total_seconds() / 3600.0)
+            recency_bonus = max(0, int(12 - min(12.0, age_h / 12.0)))
+            view_bonus = 6 if views >= 50000 else (3 if views >= 10000 else 0)
+            # Evitar videos puramente de agradecimiento / shorts genéricos salvo que sean muy relevantes
+            if any(skip in clean_title.lower() for skip in ("appreciation video", "short clip", "meme")):
+                base_score -= 18
+            is_third_party = source_tag in ("creator_es", "creator_en")
+            items.append(
+                CandidateItem(
+                    dedup_key=f"yt:{vid}",
+                    source_kind="youtube",
+                    source_name=channel_name,
+                    source_url=f"https://www.youtube.com/watch?v={vid}",
+                    published_at=pub,
+                    raw_title=clean_title,
+                    raw_summary=desc[:900],
+                    category=cat,
+                    banner_tag=btag,
+                    banner_title=_short_banner_title(clean_title),
+                    youtube_id=vid,
+                    youtube_author=channel_name,
+                    image_url="",  # En MOBACHAT el embed de YouTube ya muestra portada HD
+                    score=base_score + lang_bonus + recency_bonus + view_bonus,
+                    extra={
+                        "views": views,
+                        "thumbnail_url": thumb,
+                        "lang": lang,
+                        "is_third_party": is_third_party,
+                        "source_tag": source_tag,
+                    },
+                )
+            )
+    return items
+
+
+def _fetch_og_image(url: str) -> str:
+    try:
+        raw = _http_get(url, timeout_s=8.0)[:160000].decode("utf-8", errors="ignore")
+        m = _OG_IMAGE_RE.search(raw)
+        if m:
+            img = html.unescape(m.group(1)).strip()
+            if img.startswith("https://"):
+                return img
+    except Exception:
+        pass
+    return ""
+
+
+def fetch_fandom_patch_candidate() -> list[CandidateItem]:
+    try:
+        raw = _http_get(FANDOM_API_URL, timeout_s=12.0)
+        data = json.loads(raw.decode("utf-8", errors="ignore"))
+    except Exception as exc:
+        print(f"[WARN] Fandom API falló: {exc}")
+        return []
+    members = data.get("query", {}).get("categorymembers", [])
+    best: tuple[tuple[int, int, int, str], str, str, str] | None = None
+    for m_item in members:
+        title = str(m_item.get("title") or "")
+        low = title.lower()
+        if "advance" in low or ("patch notes" not in low and "original server" not in low):
+            continue
+        match = _PATCH_RE.search(title)
+        if not match:
+            continue
+        ver_str = match.group(1)
+        vt = parse_ver(ver_str)
+        url = "https://mobile-legends.fandom.com/wiki/" + urllib.parse.quote(title.replace(" ", "_"), safe="_:()")
+        if best is None or vt > best[0]:
+            best = (vt, ver_str, title, url)
+    if best is None:
+        return []
+    _, ver_str, page_title, page_url = best
+    og_img = _fetch_og_image(page_url)
+    return [
+        CandidateItem(
+            dedup_key=f"patch:{ver_str}",
+            source_kind="patch",
+            source_name="MLBB Patch Notes (Wiki)",
+            source_url=page_url,
+            published_at=datetime.now(timezone.utc),
+            raw_title=f"Notas del Parche Oficial {ver_str} ({page_title})",
+            raw_summary=(
+                f"Se detectaron las notas oficiales del parche {ver_str} para Mobile Legends: Bang Bang. "
+                f"Consulta todos los buffs, nerfs y ajustes completos en la wiki oficial: {page_url}"
+            ),
+            category="parches",
+            banner_tag=f"PARCHE OFICIAL · {ver_str}",
+            banner_title=f"PATCH NOTES {ver_str}",
+            image_url=og_img,
+            score=96,
+            extra={"patch_version": ver_str},
+        )
+    ]
+
+
+def fetch_local_news_candidates(cutoff: datetime) -> list[CandidateItem]:
+    if not NEWS_FILE.is_file():
+        return []
+    try:
+        data = json.loads(NEWS_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    out: list[CandidateItem] = []
+    for n in data.get("items") or []:
+        nid = str(n.get("id") or "").strip()
+        if not nid:
+            continue
+        pub = _parse_iso(str(n.get("date") or ""))
+        if pub < cutoff:
+            continue
+        tag = str(n.get("tag") or "general").lower()
+        cat = {
+            "parche": "parches",
+            "meta": "estrategia",
+            "evento": "skins",
+            "app": "general",
+        }.get(tag, "general")
+        title = str(n.get("title") or "").strip()
+        summary = str(n.get("summary") or "").strip()
+        url = str(n.get("url") or "https://mobatactic.com/").strip()
+        if not title or not summary:
+            continue
+        out.append(
+            CandidateItem(
+                dedup_key=f"news:{nid}",
+                source_kind="news",
+                source_name="MOBA TACTIC Noticias",
+                source_url=url,
+                published_at=pub,
+                raw_title=title,
+                raw_summary=summary,
+                category=cat,
+                banner_tag=f"NOTICIA · {tag.upper()}",
+                banner_title=_short_banner_title(title),
+                image_url="",
+                score=78 if tag in ("parche", "meta") else 66,
+            )
+        )
+    return out
+
+
+def _extract_interaction_text(payload: dict[str, Any]) -> str:
+    steps = payload.get("steps")
+    if isinstance(steps, list):
+        trailing: list[str] = []
+        for step in reversed(steps):
+            if not isinstance(step, dict):
+                continue
+            if step.get("type") == "model_output":
+                content = step.get("content") or []
+                parts = [
+                    str(item["text"])
+                    for item in (content if isinstance(content, list) else [])
+                    if isinstance(item, dict) and item.get("type") == "text" and item.get("text")
+                ]
+                if parts:
+                    trailing.insert(0, "".join(parts))
+            elif trailing:
+                break
+        if trailing:
+            return "\n".join(trailing).strip()
+    return str(payload.get("output_text") or "").strip()
+
+
+def _credit_footer(item: CandidateItem) -> str:
+    if item.extra.get("is_third_party"):
+        return f"Créditos: contenido perteneciente a {item.source_name}. Este material es ajeno y todos los derechos corresponden a su creador original."
+    if item.source_kind == "youtube":
+        return f"Créditos: video oficial perteneciente a {item.source_name}. Todos los derechos corresponden a su autor."
+    return f"Fuente y créditos: {item.source_name}."
+
+
+def _ensure_credit_line(body: str, item: CandidateItem) -> str:
+    credit = _credit_footer(item)
+    clean_body = (body or "").strip()
+    if item.source_name.lower() in clean_body.lower() and "crédito" in clean_body.lower():
+        return clean_body[:1900]
+    sep = "\n\n" if clean_body else ""
+    return f"{clean_body}{sep}{credit}"[:1900]
+
+
+def draft_with_gemini(item: CandidateItem, api_key: str) -> tuple[str, str] | None:
+    """Reescribe título y cuerpo en español natural usando Gemini Interactions API (sin alucinar datos)."""
+    prompt = (
+        "Eres Kavo, el bot curador de noticias de MOBACHAT (el foro de la app MOBA TACTIC para "
+        "jugadores de Mobile Legends: Bang Bang).\n"
+        "Redacta UNA publicación breve, atractiva y 100% fiel a la fuente (NO inventes fechas, cifras, "
+        "habilidades ni datos que no estén explícitamente en la fuente).\n"
+        "Si el contenido está en inglés, tradúcelo y adáptalo a español natural.\n"
+        "Devuelve JSON estricto con:\n"
+        '- "title": máximo 110 caracteres, en español claro y llamativo.\n'
+        '- "body": entre 160 y 480 caracteres en español natural, tono táctico y cercano, '
+        "cerrando con una pregunta breve para abrir debate en comentarios.\n\n"
+        f"Fuente / creador: {item.source_name}\n"
+        f"Categoría: {item.category}\n"
+        f"Fecha: {item.published_at.strftime('%Y-%m-%d')}\n"
+        f"Título original: {item.raw_title}\n"
+        f"Descripción original: {item.raw_summary}\n"
+        f"Enlace: {item.source_url}\n"
+    )
+    body = {
+        "model": os.environ.get("KAVO_GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL,
+        "input": prompt,
+        "store": False,
+        "response_format": {
+            "type": "text",
+            "mime_type": "application/json",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "title": {"type": "string"},
+                    "body": {"type": "string"},
+                },
+                "required": ["title", "body"],
+            },
+        },
+    }
+    status, payload = _http_json(
+        "POST",
+        INTERACTIONS_ENDPOINT,
+        headers={
+            "x-goog-api-key": api_key,
+            "Api-Revision": INTERACTIONS_API_REVISION,
+        },
+        body=body,
+        timeout_s=20.0,
+    )
+    if status >= 400 or not isinstance(payload, dict):
+        print(f"[WARN] Gemini falló (HTTP {status}), usando plantilla.")
+        return None
+    raw_text = _extract_interaction_text(payload)
+    try:
+        parsed = json.loads(raw_text)
+        title = str(parsed.get("title") or "").strip()[:135]
+        msg = _ensure_credit_line(str(parsed.get("body") or "").strip(), item)
+        if title and msg:
+            return title, msg
+    except Exception:
+        pass
+    return None
+
+
+def draft_template(item: CandidateItem) -> tuple[str, str]:
+    """Plantilla determinista en español cuando no hay `GEMINI_API_KEY`."""
+    raw_desc = (item.raw_summary or "").strip()
+    lines = [ln.strip() for ln in raw_desc.splitlines() if ln.strip()]
+    snippet = " ".join(lines).strip() if lines else ""
+    if len(snippet) > 360:
+        snippet = snippet[:357].rsplit(" ", 1)[0] + "…"
+
+    if item.source_kind == "youtube":
+        cat_prompt = {
+            "m8": "¿A qué equipo ves más fuerte en el Mundial M8? Déjalo en comentarios.",
+            "skins": "¿Qué te parece esta novedad o skin? ¿Vale la pena ahorrar diamantes?",
+            "parches": "¿Cómo ves estos cambios para el meta actual? Comparte tu opinión.",
+            "estrategia": "¿Ya probaste este héroe o modo? Cuenta qué build o estrategia te funciona.",
+        }.get(item.category, "¿Qué opinas de este video? Te leo en comentarios.")
+        title = item.raw_title[:135]
+        body_parts = []
+        if snippet:
+            body_parts.append(snippet)
+        body_parts.append(cat_prompt)
+        return title, _ensure_credit_line("\n\n".join(body_parts), item)
+
+    if item.source_kind == "patch":
+        return (
+            item.raw_title[:135],
+            _ensure_credit_line(
+                f"{snippet}\n\nConsulta el enlace: {item.source_url}\n\n¿Qué héroes crees que subirán o bajarán en tier con este parche?",
+                item,
+            ),
+        )
+
+    return (
+        item.raw_title[:135],
+        _ensure_credit_line(
+            f"{snippet}\n\nEnlace: {item.source_url}\n\n¿Cómo estás viendo el meta esta semana?",
+            item,
+        ),
+    )
+
+
+def load_state() -> dict[str, Any]:
+    if not STATE_FILE.is_file():
+        return {"posted_keys": [], "last_run_at": ""}
+    try:
+        data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return data
+    except Exception:
+        pass
+    return {"posted_keys": [], "last_run_at": ""}
+
+
+def save_state(state: dict[str, Any]) -> None:
+    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    # Limita historial local a los últimos 400 elementos para mantener el repo liviano
+    keys = list(dict.fromkeys(str(k) for k in (state.get("posted_keys") or [])))[-400:]
+    state["posted_keys"] = keys
+    STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def fetch_existing_remote_dedup(supabase_url: str, public_key: str) -> tuple[set[str], set[str]]:
+    """Lee `youtube_id` y títulos recientes publicados en Supabase para no duplicar nunca."""
+    yt_ids: set[str] = set()
+    titles: set[str] = set()
+    url = f"{supabase_url.rstrip('/')}/rest/v1/forum_posts?select=youtube_id,title&order=created_at.desc&limit=150"
+    for attempt in range(2):
+        try:
+            status, payload = _http_json("GET", url, headers={"apikey": public_key}, timeout_s=10.0)
+            if status < 400 and isinstance(payload, list):
+                for r in payload:
+                    yid = str(r.get("youtube_id") or "").strip()
+                    if yid:
+                        yt_ids.add(yid)
+                    t = str(r.get("title") or "").strip().lower()
+                    if t:
+                        titles.add(t)
+                return yt_ids, titles
+            print(f"[WARN] Lectura remota de dedup devolvió HTTP {status}.")
+            return yt_ids, titles
+        except Exception as exc:
+            if attempt == 0:
+                continue
+            print(f"[WARN] No se pudo leer forum_posts remoto ({exc}); usando solo estado local.")
+    return yt_ids, titles
+
+
+def select_diverse_candidates(candidates: list[CandidateItem], max_posts: int) -> list[CandidateItem]:
+    """Elige los mejores candidatos priorizando variedad de categorías (1 por categoría primero)."""
+    ranked = sorted(candidates, key=lambda c: (c.score, c.published_at), reverse=True)
+    selected: list[CandidateItem] = []
+    used_cats: set[str] = set()
+    for c in ranked:
+        if len(selected) >= max_posts:
+            break
+        if c.category not in used_cats:
+            selected.append(c)
+            used_cats.add(c.category)
+    if len(selected) < max_posts:
+        chosen_keys = {c.dedup_key for c in selected}
+        for c in ranked:
+            if len(selected) >= max_posts:
+                break
+            if c.dedup_key not in chosen_keys:
+                selected.append(c)
+                chosen_keys.add(c.dedup_key)
+    return selected
+
+
+def publish_to_supabase(
+    item: CandidateItem,
+    *,
+    supabase_url: str,
+    service_role_key: str,
+    pin_first: bool = False,
+) -> dict[str, Any]:
+    row: dict[str, Any] = {
+        "id": "kavo_" + re.sub(r"[^a-zA-Z0-9_]", "_", item.dedup_key)[:48],
+        "author_name": KAVO_AUTHOR_NAME,
+        "handle": KAVO_HANDLE,
+        "avatar_color": KAVO_AVATAR_COLOR,
+        "category": item.category if item.category in ("general", "m8", "skins", "parches", "videos", "estrategia") else "general",
+        "title": item.draft_title[:140],
+        "body": item.draft_body[:2000],
+        "youtube_id": item.youtube_id or None,
+        "youtube_author": (item.youtube_author[:80] if item.youtube_author else None),
+        "image_url": (item.image_url or None),
+        "banner_tag": item.banner_tag[:60],
+        "banner_title": item.banner_title[:60],
+        "is_trending": True,
+        "is_pinned": pin_first,
+    }
+    headers = {
+        "apikey": service_role_key,
+        "Authorization": f"Bearer {service_role_key}",
+        "Prefer": "return=representation,resolution=ignore-duplicates",
+    }
+    status, payload = _http_json(
+        "POST",
+        f"{supabase_url.rstrip('/')}/rest/v1/forum_posts",
+        headers=headers,
+        body=row,
+        timeout_s=12.0,
+    )
+    if status >= 400:
+        raise RuntimeError(f"Supabase rechazó publicación (HTTP {status}): {payload}")
+    return payload[0] if isinstance(payload, list) and payload else row
+
+
+def send_discord_summary(webhook_url: str, published: list[CandidateItem]) -> None:
+    if not webhook_url or not published:
+        return
+    embeds = []
+    for c in published[:5]:
+        embeds.append(
+            {
+                "title": f"🤖 Kavo publicó en MOBACHAT · {c.category.upper()}",
+                "description": f"**{c.draft_title}**\n{c.draft_body[:260]}…",
+                "url": c.source_url,
+                "color": 0x38BDF8,
+                "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            }
+        )
+    _http_json(
+        "POST",
+        webhook_url,
+        body={"username": "Kavo · MOBACHAT Bot", "embeds": embeds},
+        timeout_s=12.0,
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Kavo Bot curador de noticias/videos para MOBACHAT")
+    parser.add_argument("--dry-run", action="store_true", help="Investiga y redacta sin publicar ni guardar estado")
+    parser.add_argument("--publish", action="store_true", help="Publica en Supabase usando SUPABASE_SERVICE_ROLE_KEY")
+    parser.add_argument("--max-posts", type=int, default=2, help="Máximo de publicaciones por ejecución (default: 2)")
+    parser.add_argument("--days", type=int, default=7, help="Ventana de días hacia atrás (default: 7)")
+    parser.add_argument("--include-news-json", action="store_true", help="También incluye items recientes de data/news.json")
+    parser.add_argument("--json-out", default="", help="Opcional: guarda el borrador completo en un archivo JSON")
+    args = parser.parse_args()
+
+    max_posts = max(1, min(6, int(args.max_posts)))
+    cutoff = datetime.now(timezone.utc) - timedelta(days=max(1, int(args.days)))
+    supabase_url = os.environ.get("SUPABASE_URL", DEFAULT_SUPABASE_URL).strip() or DEFAULT_SUPABASE_URL
+    public_key = os.environ.get("SUPABASE_PUBLISHABLE_KEY", DEFAULT_SUPABASE_PUBLIC_KEY).strip() or DEFAULT_SUPABASE_PUBLIC_KEY
+    service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    discord_webhook = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+
+    do_publish = bool(args.publish and not args.dry_run)
+    if do_publish and not service_key:
+        print("[ERROR] Falta SUPABASE_SERVICE_ROLE_KEY para --publish. Usa --dry-run para previsualizar.")
+        return 1
+
+    state = load_state()
+    seen_keys = set(str(k) for k in (state.get("posted_keys") or []))
+    remote_yt, remote_titles = fetch_existing_remote_dedup(supabase_url, public_key)
+    print(f"[Kavo] En foro remoto: {len(remote_yt)} videos, {len(remote_titles)} títulos | estado local: {len(seen_keys)}")
+
+    candidates: list[CandidateItem] = []
+    candidates.extend(fetch_youtube_candidates(cutoff))
+    candidates.extend(fetch_fandom_patch_candidate())
+    if args.include_news_json:
+        candidates.extend(fetch_local_news_candidates(cutoff))
+
+    fresh: list[CandidateItem] = []
+    for c in candidates:
+        if c.dedup_key in seen_keys:
+            continue
+        if c.youtube_id and c.youtube_id in remote_yt:
+            continue
+        if c.raw_title.strip().lower() in remote_titles:
+            continue
+        # Evita republicar el parche 2.2.38 si ya existe un post de parche 2.2.38 en remoto
+        if c.source_kind == "patch":
+            ver = str(c.extra.get("patch_version") or "")
+            if ver and any(ver in t for t in remote_titles):
+                continue
+        fresh.append(c)
+
+    print(f"[Kavo] Encontrados {len(candidates)} items recientes -> {len(fresh)} nuevos sin duplicar")
+    chosen = select_diverse_candidates(fresh, max_posts=max_posts)
+    if not chosen:
+        print("[Kavo] Sin novedades pendientes por publicar.")
+        return 0
+
+    for c in chosen:
+        ai_draft = draft_with_gemini(c, gemini_key) if gemini_key else None
+        if ai_draft is not None:
+            c.draft_title, c.draft_body = ai_draft
+            c.extra["writer"] = f"gemini:{DEFAULT_GEMINI_MODEL}"
+        else:
+            c.draft_title, c.draft_body = draft_template(c)
+            c.extra["writer"] = "template_es"
+
+    preview_payload = [
+        {
+            "dedup_key": c.dedup_key,
+            "category": c.category,
+            "author_name": KAVO_AUTHOR_NAME,
+            "handle": KAVO_HANDLE,
+            "source_kind": c.source_kind,
+            "source_url": c.source_url,
+            "published_at": c.published_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "score": c.score,
+            "writer": c.extra.get("writer"),
+            "title": c.draft_title,
+            "body": c.draft_body,
+            "youtube_id": c.youtube_id,
+            "youtube_author": c.youtube_author,
+            "image_url": c.image_url or c.extra.get("thumbnail_url", ""),
+            "banner_tag": c.banner_tag,
+            "banner_title": c.banner_title,
+        }
+        for c in chosen
+    ]
+
+    if args.json_out:
+        Path(args.json_out).write_text(json.dumps(preview_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print("\n=== BORRADORES GENERADOS POR KAVO ===")
+    for idx, p in enumerate(preview_payload, 1):
+        print(f"\n[{idx}] [{p['category'].upper()}] ({p['score']} pts · {p['writer']}) · {p['published_at'][:10]}")
+        print(f"    Título : {p['title']}")
+        print(f"    Fuente : {p['source_url']}")
+        if p["youtube_id"]:
+            print(f"    YouTube: {p['youtube_id']} ({p['youtube_author']})")
+        elif p["image_url"]:
+            print(f"    Imagen : {p['image_url']}")
+        print(f"    Cuerpo :\n      " + p["body"].replace("\n", "\n      "))
+
+    if not do_publish:
+        print("\n[DRY-RUN] Nada fue publicado en Supabase ni guardado en estado.")
+        return 0
+
+    published: list[CandidateItem] = []
+    for c in chosen:
+        try:
+            publish_to_supabase(c, supabase_url=supabase_url, service_role_key=service_key)
+            published.append(c)
+            seen_keys.add(c.dedup_key)
+            print(f"[OK] Publicado en MOBACHAT: {c.dedup_key} -> {c.draft_title}")
+        except Exception as exc:
+            print(f"[ERROR] No se pudo publicar {c.dedup_key}: {exc}")
+
+    if published:
+        state["posted_keys"] = list(seen_keys)
+        state["last_run_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        save_state(state)
+        if discord_webhook:
+            try:
+                send_discord_summary(discord_webhook, published)
+            except Exception as exc:
+                print(f"[WARN] Discord webhook falló: {exc}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

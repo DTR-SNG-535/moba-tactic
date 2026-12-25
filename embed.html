@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>MOBA TACTIC · Video</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font-family: system-ui, sans-serif; color: #e2e8f0; }
+    iframe { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+    .msg { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 16px; text-align: center; font-size: 14px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div id="mount" class="msg">Cargando video…</div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var raw = (params.get("v") || "").trim();
+      var autoRaw = (params.get("autoplay") || "1").trim();
+      var muteRaw = (params.get("mute") || "0").trim();
+      var autoplay = (autoRaw === "0" || autoRaw === "false") ? "0" : "1";
+      var mute = (muteRaw === "1" || muteRaw === "true") ? "1" : "0";
+      var mount = document.getElementById("mount");
+      if (!/^[A-Za-z0-9_-]{11}$/.test(raw)) {
+        mount.textContent = "Video no disponible o enlace inválido.";
+        return;
+      }
+      var iframe = document.createElement("iframe");
+      var src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(raw)
+        + "?playsinline=1&rel=0&modestbranding=1&enablejsapi=1&autoplay=" + autoplay
+        + "&mute=" + mute
+        + "&origin=" + encodeURIComponent(window.location.origin);
+      iframe.src = src;
+      iframe.title = "MOBA TACTIC Video";
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
+      iframe.setAttribute("allowfullscreen", "true");
+      mount.className = "";
+      mount.textContent = "";
+      mount.style.width = "100%";
+      mount.style.height = "100%";
+      mount.appendChild(iframe);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "patch": "2.2.38 · S43",
+  "updated": "2026-12-24T15:36:49Z",
+  "files": {
+    "news.json": {
+      "sha256": "7c16483cfe229bfed6a4d2eacafd19c294f09dd02184927ee0e2fe61d81e3ce5",
+      "bytes": 1879
+    },
+    "patch.json": {
+      "sha256": "d0f97a52edc2628a3dfd592469c3f213c8166b1181b7283f92f8f7e8659d6dc6",
+      "bytes": 2430
+    },
+    "map.json": {
+      "sha256": "0dc3d6b0165ff86815b2517f8c8257fa5ce7aac61dc31b49bdc5749ac74cc635",
+      "bytes": 22293
+    },
+    "items.json": {
+      "sha256": "9e86b907d72be0ea0be6628934002f14e2baa3d18726bd2384ec0b198f508b74",
+      "bytes": 88514
+    },
+    "builds.json": {
+      "sha256": "545f68196f3c364e8965efe3a0f6af85585e9edbfeb6b7b4eb11802b55cc32c2",
+      "bytes": 169067
+    },
+    "combos.json": {
+      "sha256": "cbe4856da2222b767851caf63eec3b8e33ead0ad4e4a1fc2440b4d45ff255b31",
+      "bytes": 103938
+    },
+    "heroes.json": {
+      "sha256": "c6b258a3b9834d93fdf5e82a577b78b1d10c508f94f0281d6075e1a7e82c02a0",
+      "bytes": 1247965
+    },
+    "remote_skills.json": {
+      "sha256": "4e006f963c4c4692e83085e091371742380c06c28d6b1da77a3fe3af6b6ccad4",
+      "bytes": 3739
+    },
+    "hero_balances.json": {
+      "sha256": "0fdbc6b172fccb75a4348f6b36cd77773024e54d07c4a5d6b6b9020b67f65e06",
+      "bytes": 38302
+    },
+    "daily_drafts.json": {
+      "sha256": "606fefb7e1d35a722d812ce0126f6591f2bf8946a627ab47d375381fca6cd1d6",
+      "bytes": 3023
+    }
+  }
+}

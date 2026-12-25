@@ -39,8 +39,14 @@
     let HERO_BY_ID = {};
     let HERO_IMGS = {};
 
+    const CDN_BASE = "https://cdn.mobatactic.com";
+
     function heroIconSrc(id) {
         return `assets/heroes/${id}_icon.png`;
+    }
+
+    function heroIconFallbackAttr(id) {
+        return `onerror="this.onerror=null;this.src='${CDN_BASE}/assets/heroes/${esc(id)}_portrait.png';"`;
     }
 
     function esc(str) {
@@ -101,7 +107,7 @@
                 const pct = Math.min(100, Math.max(5, Number(b.rate || 0)));
                 return `
                     <div class="ban-row" data-hero-open="${esc(b.hero)}" style="cursor:pointer;">
-                        <img src="${heroIconSrc(b.hero)}" alt="${esc(name)}" loading="lazy">
+                        <img src="${heroIconSrc(b.hero)}" ${heroIconFallbackAttr(b.hero)} alt="${esc(name)}" loading="lazy">
                         <div class="ban-bar-wrap">
                             <div class="ban-bar-top">
                                 <span>${esc(name)}</span>
@@ -122,7 +128,7 @@
                     const name = h ? h.name : p.hero;
                     return `
                         <span class="role-pick-chip" data-hero-open="${esc(p.hero)}">
-                            <img src="${heroIconSrc(p.hero)}" alt="${esc(name)}" loading="lazy">
+                            <img src="${heroIconSrc(p.hero)}" ${heroIconFallbackAttr(p.hero)} alt="${esc(name)}" loading="lazy">
                             <span>${esc(name)}</span>
                             <span class="role-pick-wr">${Number(p.win || 0).toFixed(1)}%</span>
                         </span>
@@ -158,7 +164,7 @@
             return `
                 <div class="change-card">
                     <div class="change-card-head" data-hero-open="${esc(c.hero)}" style="cursor:pointer;">
-                        <img src="${heroIconSrc(c.hero)}" alt="${esc(name)}" loading="lazy">
+                        <img src="${heroIconSrc(c.hero)}" ${heroIconFallbackAttr(c.hero)} alt="${esc(name)}" loading="lazy">
                         <div>
                             <div style="font-weight:700;color:#f8fafc;font-size:0.88rem;">${esc(name)}</div>
                             <div style="font-size:0.7rem;color:#94a3b8;">Parche ${esc(c.patch || PACK.meta.patch)}</div>
@@ -225,11 +231,15 @@
         };
 
         box.innerHTML = `
+            <div class="hub-modal-banner">
+                <img src="${CDN_BASE}/assets/heroes/${esc(h.id)}_banner.webp" alt="" onerror="this.style.display='none'">
+                <div class="hub-modal-banner-scrim"></div>
+            </div>
             <div class="hub-modal-head">
-                <img src="${heroIconSrc(h.id)}" alt="${esc(h.name)}">
+                <img src="${heroIconSrc(h.id)}" ${heroIconFallbackAttr(h.id)} alt="${esc(h.name)}">
                 <div>
-                    <h3 style="margin:0;font-family:var(--font-heading);font-size:1.2rem;color:#fff;">${esc(h.name)}</h3>
-                    <div style="font-size:0.78rem;color:#94a3b8;margin-top:3px;">
+                    <h3 style="margin:0;font-family:var(--font-heading);font-size:1.25rem;color:#fff;">${esc(h.name)}</h3>
+                    <div style="font-size:0.78rem;color:#cbd5e1;margin-top:3px;">
                         ${esc((h.classes || []).join(" / "))} · ${esc(roleText(h.roles))} · ${esc(h.damage)}
                     </div>
                     <span class="tier-dot tier-${esc(h.tier)}">Tier ${esc(h.tier)} · Dif. ${esc(h.difficulty)}/5</span>
@@ -239,7 +249,7 @@
             <p style="font-size:0.86rem;color:#e2e8f0;line-height:1.55;margin:0 0 12px;">${esc(h.summary)}</p>
             ${h.tier_reason ? `<p style="font-size:0.8rem;color:#94a3b8;background:rgba(255,255,255,0.04);padding:10px 12px;border-radius:10px;margin:0 0 14px;"><strong>Meta actual:</strong> ${esc(h.tier_reason)}</p>` : ""}
             <div style="margin-bottom:12px;">
-                <div class="coach-group-label" style="color:#3ddc84;">Fuerte contra</div>
+                <div class="coach-group-label" style="color:#34d399;">Fuerte contra</div>
                 <div class="role-picks-row">${renderMiniList(h.strong_against)}</div>
             </div>
             <div>
@@ -741,6 +751,100 @@
         });
     }
 
+    function renderDailyDrafts(payload) {
+        const strip = document.getElementById("dailyDraftsStrip");
+        const grid = document.getElementById("dailyDraftsGrid");
+        if (!strip || !grid || !payload || !Array.isArray(payload.drafts) || !payload.drafts.length) return;
+        grid.innerHTML = payload.drafts.slice(0, 3).map((d) => {
+            const picks = (d.picks || []).map(([role, hid]) => {
+                const h = HERO_BY_ID[hid];
+                const nm = h ? h.name : hid;
+                return `<span class="dd-pick" data-hero-open="${esc(hid)}" title="${esc(ROLE_LABELS[role] || role)} · ${esc(nm)}">
+                    <img src="${heroIconSrc(hid)}" ${heroIconFallbackAttr(hid)} alt="${esc(nm)}" loading="lazy">
+                </span>`;
+            }).join("");
+            return `<div class="dd-card">
+                <div class="dd-title">${esc(d.title)}</div>
+                <div class="dd-summary">${esc(d.summary)}</div>
+                <div class="dd-picks">${picks}</div>
+            </div>`;
+        }).join("");
+        strip.hidden = false;
+    }
+
+    function renderNews(payload) {
+        const strip = document.getElementById("newsStrip");
+        const grid = document.getElementById("newsGrid");
+        if (!strip || !grid || !payload || !Array.isArray(payload.items) || !payload.items.length) return;
+        grid.innerHTML = payload.items.slice(0, 4).map((item) => {
+            const tag = String(item.tag || "noticia").toLowerCase();
+            const safeUrl = typeof item.url === "string" && /^https?:\/\//.test(item.url) ? item.url : "";
+            const wrapOpen = safeUrl
+                ? `<a class="news-card" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">`
+                : `<div class="news-card">`;
+            const wrapClose = safeUrl ? `</a>` : `</div>`;
+            return `${wrapOpen}
+                <div class="news-card-top">
+                    <span class="news-tag nt-${esc(tag)}">${esc(tag)}</span>
+                    <span class="news-date">${esc(item.date || "")}</span>
+                </div>
+                <div class="news-title">${esc(item.title || "")}</div>
+                <div class="news-summary">${esc(item.summary || "")}</div>
+            ${wrapClose}`;
+        }).join("");
+        strip.hidden = false;
+    }
+
+    async function loadLiveR2Feeds() {
+        try {
+            const newsResp = await fetch(`${CDN_BASE}/data/news.json`, { cache: "no-cache" });
+            if (newsResp.ok) {
+                renderNews(await newsResp.json());
+            } else {
+                const localNews = await fetch("data/news.json", { cache: "no-cache" });
+                if (localNews.ok) renderNews(await localNews.json());
+            }
+        } catch (_err) {
+            try {
+                const localNews = await fetch("data/news.json", { cache: "no-cache" });
+                if (localNews.ok) renderNews(await localNews.json());
+            } catch (_e2) {
+                // Sin noticias disponibles
+            }
+        }
+        try {
+            const balResp = await fetch(`${CDN_BASE}/data/hero_balances.json`, { cache: "no-cache" });
+            if (balResp.ok) {
+                const bal = await balResp.json();
+                if (bal && typeof bal === "object" && PACK && PACK.meta) {
+                    if (bal.patch) PACK.meta.patch = bal.patch;
+                    if (bal.season) PACK.meta.season = bal.season;
+                    if (bal.updated) PACK.meta.updated = bal.updated;
+                    if (bal.headline) PACK.meta.headline = bal.headline;
+                    if (Array.isArray(bal.bans) && bal.bans.length) PACK.meta.bans = bal.bans;
+                    if (Array.isArray(bal.roles) && bal.roles.length) PACK.meta.roles = bal.roles;
+                    if (Array.isArray(bal.hero_changes) && bal.hero_changes.length) PACK.meta.hero_changes = bal.hero_changes;
+                    renderMeta();
+                    const patchBadge = document.getElementById("heroPatchBadge");
+                    if (patchBadge && bal.patch) {
+                        patchBadge.textContent = `${bal.season || "MLBB"} · Parche ${bal.patch} · App v0.1.54`;
+                    }
+                }
+            }
+        } catch (_err) {
+            // Fallback silencioso a data/web_pack.json
+        }
+        try {
+            const draftResp = await fetch(`${CDN_BASE}/data/daily_drafts.json`, { cache: "no-cache" });
+            if (draftResp.ok) {
+                const drafts = await draftResp.json();
+                renderDailyDrafts(drafts);
+            }
+        } catch (_err) {
+            // Si falla la red, la tira permanece oculta
+        }
+    }
+
     async function boot() {
         initTabs();
         wireEvents();
@@ -751,10 +855,15 @@
             PACK = await resp.json();
             HERO_BY_ID = {};
             (PACK.heroes || []).forEach((h) => { HERO_BY_ID[h.id] = h; });
+            const heroCountEl = document.getElementById("heroHeroCount");
+            if (heroCountEl && PACK.heroes && PACK.heroes.length) {
+                heroCountEl.textContent = `${PACK.heroes.length}+`;
+            }
             renderMeta();
             renderRoster();
             renderDraft();
             renderCoachHeroPicker();
+            loadLiveR2Feeds();
         } catch (err) {
             console.error("Error cargando web_pack.json:", err);
         }

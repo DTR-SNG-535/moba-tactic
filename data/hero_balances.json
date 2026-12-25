@@ -1,300 +1,1034 @@
 {
-  "schema_version": 1,
-  "patch": "2.2.23",
-  "season": "Temporada 42",
-  "updated": "2026-11-11",
-  "headline": "Parche 11/11 (2.2.23): impulso a magos de control y tiradores, freno a tanques de EXP/Roam y revamp de Popol y Kupa.",
+  "schema_version": 2,
+  "patch": "2.2.38",
+  "season": "Temporada 43",
+  "updated": "2026-12-24",
+  "headline": "Parche 2.2.38 · Temporada 43 «Whimsical Tour» (16/12/2026): debut de Dori (#134), reforma de Carril EXP y Jungla (Retribución por tiempo, Protección 2→5 min, Tortuga y Torres Doradas) y 40 ajustes oficiales (27 buffs, 7 nerfs, 6 ajustes). Estadísticas reales Mítico/Gloria (dic 2026).",
+  "notes": [
+    "Meta real Mítico/Gloria (dic 2026): Hirara (83,5% ban), Marcel (68,3–86,3% ban · 56,9% WR), Obsidia (66,5% ban), Masha (62,5% ban · 59,1% WR) y Sun (61,1% ban) lideran los bloqueos.",
+    "Debut de Dori (#134, Maga Mid Lane · Poke/Control): muy baneada en Mítico+ por ser nueva (~45–54%), aunque su win rate inicial (~43–49%) refleja su curva de dominio.",
+    "Reforma de Carril EXP: los súbditos de asedio entre min 2 y 5 dan mucha más experiencia; ~30 héroes de EXP ahora escalan más fuerte al subir niveles de habilidad.",
+    "Jungla y Retribución: Protección de Jungla ampliada de 2 a 5 min (+20% daño recibido en jungla rival). Retribución escala por tiempo: 1.000 (+200 × min).",
+    "Nuevos modos S43: Bang Bang Mode (5v5 rápido, abre 24/12 con variantes Overdrive y Skill Draft) y Frozen Sea Showdown (4v4 Franco). Skin de Temporada: Khufra «Conde de las Maldiciones»."
+  ],
+  "tiers": {
+    "S": [
+      "hirara",
+      "marcel",
+      "masha",
+      "argus",
+      "obsidia",
+      "bruno",
+      "diggie",
+      "khufra",
+      "floryn",
+      "minotaur",
+      "belerick",
+      "sun",
+      "freya",
+      "kalea",
+      "aulus",
+      "saber",
+      "bane",
+      "suyou",
+      "phoveus",
+      "lancelot"
+    ],
+    "A": [
+      "dori",
+      "ruby",
+      "yu_zhong",
+      "arlott",
+      "benedetta",
+      "terizla",
+      "edith",
+      "nolan",
+      "paquito",
+      "cici",
+      "barats",
+      "lukas",
+      "aldous",
+      "fredrinn",
+      "gloo",
+      "julian",
+      "yi_sun_shin",
+      "valir",
+      "xavier",
+      "zhuxin",
+      "zetian",
+      "eudora",
+      "novaria",
+      "irithel",
+      "melissa",
+      "wanwan",
+      "natan",
+      "harith",
+      "claude",
+      "karrie",
+      "angela",
+      "rafaela"
+    ]
+  },
+  "roles": [
+    {
+      "id": "jungla",
+      "picks": [
+        {
+          "hero": "saber",
+          "win": 55.5
+        },
+        {
+          "hero": "aulus",
+          "win": 55.0
+        },
+        {
+          "hero": "bane",
+          "win": 54.8
+        },
+        {
+          "hero": "sun",
+          "win": 52.7
+        },
+        {
+          "hero": "hirara",
+          "win": 49.8
+        }
+      ],
+      "note": "Datos Gloria Mítica (dic 2026): Saber, Aulus y Bane lideran WR en jungla; Hirara es el ban #1 (83,5%) y Lancelot sube fuerte tras el buff de 2.2.38. Con Protección de Jungla hasta min 5, invadir temprano cuesta caro."
+    },
+    {
+      "id": "adc",
+      "picks": [
+        {
+          "hero": "bruno",
+          "win": 54.9
+        },
+        {
+          "hero": "irithel",
+          "win": 53.4
+        },
+        {
+          "hero": "obsidia",
+          "win": 52.5
+        },
+        {
+          "hero": "melissa",
+          "win": null
+        },
+        {
+          "hero": "wanwan",
+          "win": null
+        }
+      ],
+      "note": "Bruno alcanza 54,9% WR en Gloria (57,2% en Mítico) e Irithel 53,4%. Obsidia sigue muy contestada (66,5% ban) pese al nerf de Ataque Físico (120→112). Melissa, Wanwan y Natan reciben buffs directos en 2.2.38."
+    },
+    {
+      "id": "mid",
+      "picks": [
+        {
+          "hero": "valir",
+          "win": 53.4
+        },
+        {
+          "hero": "xavier",
+          "win": 52.8
+        },
+        {
+          "hero": "zhuxin",
+          "win": 49.5
+        },
+        {
+          "hero": "dori",
+          "win": 47.9
+        },
+        {
+          "hero": "zetian",
+          "win": null
+        }
+      ],
+      "note": "Valir (53,4%) y Xavier (52,8%) destacan por control y poke consistente en Gloria. Zhuxin y Zetian siguen fuertes en equipo 5v5; Dori (#134) suma alto ban (~48% Mítico+) mientras el meta aprende sus anillos."
+    },
+    {
+      "id": "exp",
+      "picks": [
+        {
+          "hero": "masha",
+          "win": 59.1
+        },
+        {
+          "hero": "argus",
+          "win": 57.4
+        },
+        {
+          "hero": "sun",
+          "win": 52.7
+        },
+        {
+          "hero": "ruby",
+          "win": 48.9
+        },
+        {
+          "hero": "phoveus",
+          "win": null
+        }
+      ],
+      "note": "Masha (59,1% WR pese al nerf de 2.2.38) y Argus (57,4%) encabezan el WR de EXP en Gloria. Con la nueva experiencia de asedio (2–5 min), Ruby, Phoveus, Yu Zhong, Arlott, Benedetta y Terizla escalan mucho mejor."
+    },
+    {
+      "id": "roam",
+      "picks": [
+        {
+          "hero": "marcel",
+          "win": 56.9
+        },
+        {
+          "hero": "diggie",
+          "win": 56.0
+        },
+        {
+          "hero": "khufra",
+          "win": 55.2
+        },
+        {
+          "hero": "floryn",
+          "win": 54.1
+        },
+        {
+          "hero": "minotaur",
+          "win": 53.8
+        }
+      ],
+      "note": "Marcel lidera los supports/tanques (56,9% WR · 68,3% ban en Gloria; hasta 86,3% en Mítico), junto a Diggie contra CC y Khufra (skin de Temporada 43). Floryn y Minotaur completan el quinteto de oro en Roam."
+    }
+  ],
+  "bans": [
+    {
+      "hero": "hirara",
+      "rate": 83.5
+    },
+    {
+      "hero": "marcel",
+      "rate": 68.3
+    },
+    {
+      "hero": "obsidia",
+      "rate": 66.5
+    },
+    {
+      "hero": "masha",
+      "rate": 62.5
+    },
+    {
+      "hero": "sun",
+      "rate": 61.1
+    },
+    {
+      "hero": "belerick",
+      "rate": 57.2
+    }
+  ],
+  "trends": [
+    {
+      "title": "Dori (#134): debut explosivo y curva de aprendizaje",
+      "text": "Lanzada el 16/12/2026 con S43 «Whimsical Tour». Controla río y objetivos con 3 anillos concéntricos y Marca Alegre; en Mítico+ ronda 45–54% de ban aunque su WR global inicial es ~47,9% mientras la comunidad la domina."
+    },
+    {
+      "title": "Reforma total del Carril EXP (27 buffs)",
+      "text": "El súbdito de asedio en EXP (min 2–5) entrega mucha más experiencia y la mayoría de luchadores escalan mejor por nivel de habilidad. Masha (59,1%) y Argus (57,4%) siguen arriba; Ruby, Lapu-Lapu, Guinevere y Benedetta ganan techo en late."
+    },
+    {
+      "title": "Hirara, Marcel, Obsidia y Bruno dominan el draft",
+      "text": "En Gloria Mítica (dic 2026), Hirara (83,5% ban) y Marcel (68,3% ban · 56,9% WR) concentran los bloqueos, mientras Bruno (54,9% Gloria / 57,2% Mítico), Diggie (56,0%) y Khufra (55,2%) brillan por eficiencia sin tanto baneo."
+    },
+    {
+      "title": "Nuevos modos S43 y recompensa de rango",
+      "text": "El 24/12 abre Bang Bang Mode (5v5 rápido sin límite de roles, variantes Overdrive y Skill Draft) junto al personalizado Frozen Sea Showdown (4v4 Franco). Skins de temporada: Khufra «Conde de las Maldiciones» y Valentina «Joya de la Envidia» (Mítico)."
+    }
+  ],
+  "map_changes": [
+    {
+      "title": "Súbdito de asedio en EXP (2–5 min)",
+      "text": "Aumentada drásticamente la experiencia de los súbditos de asedio en Carril EXP entre los minutos 2 y 5 para que el solo-laner alcance nivel antes que el jungla."
+    },
+    {
+      "title": "Protección de Zona de Jungla (2 → 5 min)",
+      "text": "Los héroes reciben 20% más daño dentro de la jungla enemiga durante los primeros 5 minutos (antes 2 min), castigando invasiones tempranas gratuitas."
+    },
+    {
+      "title": "Retribución escalada por tiempo",
+      "text": "Daño activo: 750 (+150 × nivel) → 1.000 (+200 × minuto de partida). Se elimina el +60% de recompensa de creeps tras min 5. Bendición: +2 Ataque Adaptativo o +25 Vida máx. por carga (hasta 40)."
+    },
+    {
+      "title": "Tortuga, Torres Doradas y remontadas",
+      "text": "Escudo de Tortuga: 25 (+3 × nivel) de Ataque Adaptativo. Tortuga Sanadora: daño verdadero a torres 1.000 → 1.500. Torres Doradas ganan alta Defensa Híbrida que decae hasta 0 cerca del min 20. Recompensas por racha y tiempos de reaparición (primeros 18 min) ajustados."
+    }
+  ],
+  "sources": [
+    "https://mobile-legends.fandom.com/wiki/Patch_Notes_2.2.38",
+    "https://mlbbherometa.com/",
+    "https://mlbbdex.com/",
+    "https://timesaver.gg/",
+    "https://mlbbhub.com/tier-list",
+    "https://esports.gg/"
+  ],
   "hero_changes": [
     {
-      "hero": "xavier",
-      "patch": "2.2.23",
+      "hero": "dori",
+      "patch": "2.2.38",
       "tipo": "buff",
-      "nota": "Parche 11/11: trasladado el daño de Barrera Mística a Campo Místico y mejorada su movilidad.",
+      "nota": "Nueva heroína #134 (S43 · 16/12/2026): «Pastora de Sonrisas», maga de control zonal con anillos concéntricos y Marca Alegre. Ban alto en Mítico+ por curva de aprendizaje.",
       "habilidades": [
         {
-          "habilidad": "Pasiva",
+          "habilidad": "Pasiva · Marca Alegre",
           "tipo": "buff",
-          "detalle": "Aumento de Velocidad de Movimiento: 50% >> 60%. El aumento ahora disminuye más lentamente."
+          "detalle": "Sus habilidades aplican marca durante 4,5 s; volver a golpear con otra habilidad detona 215 (+15 × nivel) (+110% Poder Mágico) de daño mágico y otorga +30% Vel. de Mov. por 1 s."
         },
         {
-          "habilidad": "Habilidad 1",
+          "habilidad": "Habilidad 1 · Valor Tímido",
           "tipo": "buff",
-          "detalle": "Reducido el tiempo de retroceso en un 50%."
+          "detalle": "Otorga escudo de 300–500 (+150% Poder Mágico) por 3 s, empuja a enemigos cercanos e inflige 250–370 (+80% Poder Mágico) de daño mágico (CD: 12–10 s)."
         },
         {
-          "habilidad": "Habilidad 2",
+          "habilidad": "Habilidad 2 · Giro de Estandarte",
           "tipo": "buff",
-          "detalle": "Reducido el tiempo de retroceso en un 50%. Eliminado el daño directo de Barrera Mística. Daño del Campo Místico: 220-345 (+65% Poder Mágico total) >> 440-690 (+130% Poder Mágico total). Corregido el error de activación del daño de Campo Místico."
-        }
-      ]
-    },
-    {
-      "hero": "lunox",
-      "patch": "2.2.23",
-      "tipo": "buff",
-      "nota": "Parche 11/11: bonificaciones inmediatas en Pasiva y mayor daño porcentual en Caos.",
-      "habilidades": [
-        {
-          "habilidad": "Pasiva",
-          "tipo": "buff",
-          "detalle": "Al inclinarse al Poder de Orden gana 10% de Succión de Hechizo al instante; al Poder del Caos gana 10% de Penetración Mágica."
+          "detalle": "Invoca un anillo medio cada 3,5 s: 300–500 (+120% Poder Mágico) de daño mágico, ralentiza 30% (1,5 s) y da +15% Vel. de Mov. por 3 s."
         },
         {
-          "habilidad": "Habilidad 2",
+          "habilidad": "Ulti · Desfile Estelar",
           "tipo": "buff",
-          "detalle": "Daño extra por Vida Máx.: 2,5%-5% >> 3,5%-5%; daño extra contra creeps: 1,5%-3% >> 2,1%-3%."
-        },
-        {
-          "habilidad": "Ulti",
-          "tipo": "ajuste",
-          "detalle": "Optimizada la fluidez de control en el desplazamiento de Poder del Caos: Oscurecimiento."
-        }
-      ]
-    },
-    {
-      "hero": "freya",
-      "patch": "2.2.23",
-      "tipo": "buff",
-      "nota": "Parche 11/11: más sustain fuera de Ulti mediante Orbes Sagrados y menor frecuencia de Ulti.",
-      "habilidades": [
-        {
-          "habilidad": "Pasiva",
-          "tipo": "buff",
-          "detalle": "Consumir un Orbe Sagrado hace que el siguiente Ataque Básico recupere 20 (+3 × Nivel) (+20% Ataque Físico total) de Vida."
-        },
-        {
-          "habilidad": "Ulti",
-          "tipo": "nerf",
-          "detalle": "Enfriamiento aumentado: 44-28 s >> 60-44 s. Eliminada la curación por Ataques Básicos durante la Ulti (trasladada a la Pasiva)."
-        }
-      ]
-    },
-    {
-      "hero": "gloo",
-      "patch": "2.2.23",
-      "tipo": "nerf",
-      "nota": "Parche 11/11: reducida su inmovilización en Habilidad 1 y la transferencia de daño de su Ulti.",
-      "habilidades": [
-        {
-          "habilidad": "Habilidad 1",
-          "tipo": "nerf",
-          "detalle": "Duración de inmovilización: 0,8 s >> 0,6 s. Daño de explosión: 250-400 (+12% Vida Extra) >> 230-380 (+11% Vida Extra)."
-        },
-        {
-          "habilidad": "Ulti",
-          "tipo": "nerf",
-          "detalle": "Ratio de transferencia de daño reducido: 80% >> 60%."
+          "detalle": "Anillo exterior gigante cada 12–10 s: 360–600 (+150% Poder Mágico) de daño mágico y aturdimiento de 1 s en área."
         }
       ]
     },
     {
       "hero": "masha",
-      "patch": "2.2.23",
+      "patch": "2.2.38",
       "tipo": "nerf",
-      "nota": "Parche 11/11: ralentización trasladada a Habilidad 2 y reducción de daño base para moderar su duelo.",
-      "habilidades": [
-        {
-          "habilidad": "Habilidad 1",
-          "tipo": "nerf",
-          "detalle": "Daño base reducido para equilibrar su presión de duelo prolongado."
-        },
-        {
-          "habilidad": "Habilidad 2",
-          "tipo": "ajuste",
-          "detalle": "Efecto de ralentización trasladado a Habilidad 2 para limpiar oleadas más rápido y trayectoria estrechada al retroceder; golpes de habilidad reemplazan una Herida existente por otra nueva."
-        }
-      ]
-    },
-    {
-      "hero": "lukas",
-      "patch": "2.2.23",
-      "tipo": "reversion",
-      "nota": "Parche 11/11: más Daño Base y defensa inicial con menor escalado físico para jugarlo Combatiente.",
-      "habilidades": [
-        {
-          "habilidad": "Atributos",
-          "tipo": "buff",
-          "detalle": "Vida Base aumentada: 2550 >> 2620. Defensa Física Base: 21 >> 23."
-        },
-        {
-          "habilidad": "Habilidad 1",
-          "tipo": "ajuste",
-          "detalle": "Daño Base aumentado (280-580 >> 400-800) y escalado de Ataque Físico reducido para priorizar sets defensivos sobre builds full daño."
-        }
-      ]
-    },
-    {
-      "hero": "aldous",
-      "patch": "2.2.23",
-      "tipo": "buff",
-      "nota": "Parche 11/11: menor espera entre intercambios en línea y mayor Reducción de Daño en juego tardío.",
-      "habilidades": [
-        {
-          "habilidad": "Habilidad 2",
-          "tipo": "buff",
-          "detalle": "Enfriamiento ajustado a 8 s fijos en todos los niveles y Reducción de Daño escalada hasta 30%-55% en juego tardío."
-        }
-      ]
-    },
-    {
-      "hero": "atlas",
-      "patch": "2.2.23",
-      "tipo": "nerf",
-      "nota": "Parche 11/11: menor duración de Aliento Frígido y mayor enfriamiento entre congelaciones.",
+      "nota": "Reducción de movilidad y control de masas, pero mejor desempeño en línea y limpieza de oleadas. Además, mayor escalado al subir niveles de habilidad (reforma de Carril EXP).",
       "habilidades": [
         {
           "habilidad": "Pasiva",
-          "tipo": "nerf",
-          "detalle": "Duración de Aliento Frígido: 5 s >> 4 s. Enfriamiento de congelación: 2,5 s >> 4 s. Defensa Física y Mágica: 20 (+0,5% Vida Extra) >> 20 (+0,7% Vida Extra)."
-        }
-      ]
-    },
-    {
-      "hero": "karrie",
-      "patch": "2.2.23",
-      "tipo": "reversion",
-      "nota": "Parche 11/11: mejor desempeño durante su Ulti y ajuste de Habilidad 1 para ralentizar y zonificar.",
-      "habilidades": [
+          "tipo": "ajuste",
+          "detalle": "Dañar criaturas de jungla ya no otorga estado Feral. Nuevo: las habilidades pueden romper Heridas y también aplicarlas a súbditos. Golpes básicos mejorados tras romper Herida: 3 → 2. Daño básico mejorado: 2 (+0,2 × nivel + 0,5% Ataque Físico extra)% → (3,5 + 0,1 × nivel + 1% Ataque Físico extra)% de la Vida máx. del objetivo. Curación: (3% + 0,2 × nivel)% de Vida máx. → 100 + 100 × nivel (50% vs no héroes). Eliminado: Tenacidad en estado Feral. Vel. de Mov. Feral: 15% (+1% × nivel) → 15% fijo. Vel. de Ataque Feral: 15% (+1% × nivel) → 60% fijo."
+        },
         {
           "habilidad": "Habilidad 1",
           "tipo": "ajuste",
-          "detalle": "Optimizados efectos visuales, claridad de activación y frecuencia de colisión para ralentizar y forzar cambio de posición enemigo."
+          "detalle": "Daño: 250/290/330/370/410/450 (+55% Ataque Físico total) → 200/230/270/320/380/450 (+80% Ataque Físico total). Eliminado el daño adicional contra súbditos."
+        },
+        {
+          "habilidad": "Habilidad 2",
+          "tipo": "nerf",
+          "detalle": "Eliminado: perder una barra de vida ya no reinicia los enfriamientos. Ralentización: 50% (1 s) → 30% (1,5 s). Daño: 60–240 (+40% Ataque Físico extra) → 100–175 (+25% Ataque Físico total)."
         },
         {
           "habilidad": "Ulti",
-          "tipo": "ajuste",
-          "detalle": "Mejorado el desempeño de combate y fluidez mientras su Ulti está activa."
+          "tipo": "nerf",
+          "detalle": "Daño: 300/450/600 (+50% Vida extra) → 200/350/600 (+120% Ataque Físico total). Duración del aturdimiento: 1 s → 0,5 s."
         }
       ]
     },
     {
-      "hero": "kaja",
-      "patch": "2.2.23",
+      "hero": "ruby",
+      "patch": "2.2.38",
       "tipo": "buff",
-      "nota": "Parche 11/11: mejor control aéreo al planear y mayor firmeza de área en su Ulti.",
+      "nota": "Reforma de Carril EXP: mayores beneficios al subir de nivel las habilidades y menor enfriamiento en su definitiva.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "buff",
+          "detalle": "Daño de guadaña: 280/320/360/400/440/480 (+110% AF total) → 250/290/340/400/470/550 (+120% AF total). Daño de onda: 140/160/180/200/220/240 (+55% AF total) → 125/145/170/200/235/275 (+60% AF total)."
+        },
+        {
+          "habilidad": "Habilidad 2",
+          "tipo": "nerf",
+          "detalle": "Daño por golpe: 60–185 (+55% AF total) → 85–185 (+35% AF total)."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Daño base: 600/900/1.200 → 600/825/1.200. Enfriamiento reducido: 40–30 s → 36–24 s."
+        }
+      ]
+    },
+    {
+      "hero": "argus",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: fuerte mejora en el daño base al subir Habilidad 2 y su definitiva en niveles medios y altos.",
       "habilidades": [
         {
           "habilidad": "Habilidad 2",
           "tipo": "buff",
-          "detalle": "Aumentada la velocidad de giro al planear; Ataques Básicos mejorados y golpes a súbditos con Habilidad 2 extienden la duración del vuelo."
+          "detalle": "Daño: 120/132/144/156/168/180 (+100% AF total) → 130/150/175/205/240/280 (+80% AF total)."
         },
         {
           "habilidad": "Ulti",
-          "tipo": "ajuste",
-          "detalle": "Ligero aumento al retraso de activación; enemigos con Inmunidad al Control ya no pueden escapar de la restricción del área."
-        }
-      ]
-    },
-    {
-      "hero": "kagura",
-      "patch": "2.2.23",
-      "tipo": "reversion",
-      "nota": "Parche 11/11: optimizado el indicador visual de separación máxima del Paraguas Seimei.",
-      "habilidades": [
-        {
-          "habilidad": "Habilidades",
-          "tipo": "ajuste",
-          "detalle": "Optimizado el indicador visual de distancia máxima de separación entre el Paraguas Seimei y Kagura."
+          "tipo": "buff",
+          "detalle": "Daño base: 300/450/600 → 300/450/700."
         }
       ]
     },
     {
       "hero": "uranus",
-      "patch": "2.2.23",
-      "tipo": "reversion",
-      "nota": "Parche 11/11: cambiado el tipo de daño por salpicadura de su Ataque Básico a Daño Mágico.",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: duplica el escalado mágico de su Habilidad 1 y potencia la curación base de la definitiva.",
       "habilidades": [
         {
-          "habilidad": "Ataque Básico",
+          "habilidad": "Habilidad 1",
+          "tipo": "buff",
+          "detalle": "Daño base: 155/175/195/215/235/255 → 140/165/195/230/270/315. Escalado mágico: 30% → 60%."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Curación base: 200/300/400 → 200/350/600."
+        }
+      ]
+    },
+    {
+      "hero": "freya",
+      "patch": "2.2.38",
+      "tipo": "reversion",
+      "nota": "Reforma de Carril EXP: sube el escalado por nivel de habilidad, pero reduce el bono de Ataque Físico porque ya dominaba el parche.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 2",
           "tipo": "ajuste",
-          "detalle": "El daño por salpicadura del Ataque Básico cambia a Daño Mágico."
+          "detalle": "Daño base: 150/180/210/240/270/300 → 130/155/185/220/260/305."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "ajuste",
+          "detalle": "Daño base: 300/425/550 → 300/425/600. Daño básico mejorado: 100/150/200 (+70% AF total) → 100/150/240 (+60% AF total)."
+        }
+      ]
+    },
+    {
+      "hero": "barats",
+      "patch": "2.2.38",
+      "tipo": "nerf",
+      "nota": "Reforma de Carril EXP: recorte al bono de Ataque Físico en Habilidad 1 por su dominio previo, compensado con mayor daño base en Ulti.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "nerf",
+          "detalle": "Daño base de aceite: 60/80/100/120/140/160 → 60/75/92/112/135/160. Detonación: 120/160/200/240/280/320 (+180% AF total) → 120/150/185/225/270/320 (+150% AF total)."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Daño base de impacto: 120/160/200 → 120/160/240. Explosión base: 180/240/300 → 180/240/360."
+        }
+      ]
+    },
+    {
+      "hero": "lukas",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Excepción de Carril EXP: en vez de bajarle el inicio, se refuerza su daño temprano en Habilidad 1 porque su fase de líneas era débil.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "buff",
+          "detalle": "Daño de Pulverizar: 400/480/560/640/720/800 → 500/540/590/650/720/800."
+        }
+      ]
+    },
+    {
+      "hero": "aldous",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: mayor daño base por nivel al mejorar Habilidad 1 en juego medio y tardío.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "buff",
+          "detalle": "Daño base: 200/250/300/350/400/450 → 200/250/310/380/460/550."
+        }
+      ]
+    },
+    {
+      "hero": "x_borg",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: fuerte aumento del daño base de Habilidad 1 y de la explosión verdadera de su definitiva.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "buff",
+          "detalle": "Daño base: 25/40/55/70/85/100 → 60/75/95/120/150/185. Escalado físico: 60% AF total → 40% AF total."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Fuego por golpe: 90/100/110 (+60% AF extra) (+45% PM) → 40/55/80 (+40% AF total) (+40% PM). Daño verdadero base al detonar: 300/500/700 → 300/500/800."
+        }
+      ]
+    },
+    {
+      "hero": "dyrroth",
+      "patch": "2.2.38",
+      "tipo": "reversion",
+      "nota": "Reforma de Carril EXP: su fase de línea era demasiado fuerte; se recorta el poder temprano y se refuerza su escalado en juego tardío.",
+      "habilidades": [
+        {
+          "habilidad": "Pasiva",
+          "tipo": "ajuste",
+          "detalle": "Daño de Golpe Circular mejorado: 152%–180% AF total → 100 (+25 × nivel) (+75% AF total). Recuperación de vida vs héroes: 7,2%–10% → 5%–12% de Vida máx. (escala con nivel)."
+        },
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "ajuste",
+          "detalle": "Ligera reducción en el tiempo de retroceso de H1 y mayor velocidad de proyectil en H1 mejorada. Daño: 240–520 (+60% AF total) → 200–480 (+70% AF total)."
+        }
+      ]
+    },
+    {
+      "hero": "silvanna",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: mejor escalado de daño base al nivelar Habilidad 2 y su definitiva.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 2",
+          "tipo": "buff",
+          "detalle": "Daño base: 165/183/201/219/237/255 → 150/170/195/225/260/300."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Daño base: 350/500/650 → 350/500/700."
+        }
+      ]
+    },
+    {
+      "hero": "yu_zhong",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: más daño en el borde interior de Habilidad 1 y mayor aumento de Vida máxima con Dragón Negro.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "buff",
+          "detalle": "Daño base del círculo interior: 220/280/340/400 → 200/260/340/440."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Aumento base de Vida máxima: 1.000/1.500/2.000 → 1.000/1.500/2.250."
+        }
+      ]
+    },
+    {
+      "hero": "paquito",
+      "patch": "2.2.38",
+      "tipo": "nerf",
+      "nota": "Reforma de Carril EXP: ya era demasiado fuerte; baja su escalado físico temprano y sube el enfriamiento inicial de su definitiva.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 2",
+          "tipo": "nerf",
+          "detalle": "Jab base: 200–450 → 300–450; bono físico: 165% → 80%/95%/113%/134%/158%/185%. Jab mejorado base: 300–800 → 450–800; bono físico: 210% → 100%/120%/144%/172%/204%/240%."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "nerf",
+          "detalle": "Enfriamiento: 15–12 s → 18–12 s."
+        }
+      ]
+    },
+    {
+      "hero": "phoveus",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: escudo y daño por % de Vida de la pasiva escalan más alto; la definitiva cura el doble en nivel 3.",
+      "habilidades": [
+        {
+          "habilidad": "Pasiva",
+          "tipo": "buff",
+          "detalle": "Daño extra del básico mejorado: ~4%–6% → 4%–8% de la Vida máx. rival. Escudo: ~8%–12% → 8%–16% de la Vida máx. propia."
+        },
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "nerf",
+          "detalle": "Daño base: 200/260/320/380/440/500 → 200/240/290/350/420/500. Vidente Fantasmal: 100–250 → 100/120/145/175/210/250."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Daño base: 250/375/500 → 250/325/525. Daño por Vida máx. rival: 5%/7,5%/10% → 5%/7%/10%. Curación base: 50/50/50 → 50/70/100."
+        }
+      ]
+    },
+    {
+      "hero": "edith",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: mayor daño base en Habilidad 1 y en la forma transformada de su definitiva, además de más escudo en nivel 3.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "buff",
+          "detalle": "Daño base: 225/270/315/360/405/450 → 210/255/308/369/438/515."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Daño de ataque básico en vuelo: 35/50/65 (+75% AF total) (+25% PM) → 130/160/210 (+25% PM). Escudo base: 350/500/650 → 350/500/750."
+        }
+      ]
+    },
+    {
+      "hero": "arlott",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: mejora el techo de daño de Habilidad 2 y el escalado físico de su definitiva (80% → 100%).",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 2",
+          "tipo": "buff",
+          "detalle": "Daño base: 135/165/195/225/255/285 → 135/160/190/225/265/310. Curación base: 70/110/150/190/230/270 → 70/100/135/175/220/270."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "ajuste",
+          "detalle": "Daño: 400/600/800 (+80% AF total) → 325/475/725 (+100% AF total)."
+        }
+      ]
+    },
+    {
+      "hero": "cici",
+      "patch": "2.2.38",
+      "tipo": "nerf",
+      "nota": "Reforma de Carril EXP: su fase temprana era excesiva; baja su presión inicial y gana algo más de fuerza al máximo nivel.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "ajuste",
+          "detalle": "Daño base: 65/70/75/80/85/90 → 65/70/76/83/91/100. Daño por Vida máx. rival: 3,5%–5% → 3%/3,3%/3,7%/4,2%/4,8%/5,5%."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "nerf",
+          "detalle": "Ratio del segundo golpe (un solo objetivo): 25%/35%/45% → 25%/32,5%/45%."
+        }
+      ]
+    },
+    {
+      "hero": "sora",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: mayor daño al subir Habilidad 1 y valores base superiores en sus formas Trueno y Torrente.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "buff",
+          "detalle": "Daño base de Golpe: 140–220 → 130/150/175/205/240/280. Daño base de Estocada: 240–440 → 220/260/308/364/428/500."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "ajuste",
+          "detalle": "Ascenso a Trueno: 140/170/200 → 120/165/240. Golpe forma Trueno: 60/80/100 (+40% AF total) → 88/121/176 (+30% AF total). Ascenso a Torrente: 250/350/450 → 250/350/500. Golpe forma Torrente: 100/125/150 (+6% Vida total) → 120/165/240 (+5% Vida total)."
+        }
+      ]
+    },
+    {
+      "hero": "alice",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: fuerte mejora en el daño base de Habilidad 2 y de la definitiva en niveles altos.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 2",
+          "tipo": "buff",
+          "detalle": "Daño base: 350/390/430/470/510/550 → 300/350/410/480/560/650."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "ajuste",
+          "detalle": "Daño base: 500/600/700 → 475/650/950. Daño por Vida extra: 20% → 15%."
+        }
+      ]
+    },
+    {
+      "hero": "zilong",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: mejor escalado de Habilidad 2 y gran impulso de velocidad de ataque en definitiva nivel 3 (55% → 75%).",
+      "habilidades": [
+        {
+          "habilidad": "Pasiva",
+          "tipo": "ajuste",
+          "detalle": "Básico: 100 (+80% AF total) → 100 (+7 × nivel) (+60% AF total). Golpe mejorado: 80 (+30% AF total) → 70 (+5 × nivel) (+20% AF total). Curación: 50 (+20% AF total) → 50 (+3 × nivel) (+15% AF total)."
+        },
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "nerf",
+          "detalle": "Escalado físico: 80% AF total → 60% AF total."
+        },
+        {
+          "habilidad": "Habilidad 2",
+          "tipo": "buff",
+          "detalle": "Daño: 250–450 (+60% AF total) → 250/290/340/400/470/550 (+80% AF total)."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Bono de Velocidad de Ataque: 35%/45%/55% → 35%/50%/75%."
+        }
+      ]
+    },
+    {
+      "hero": "sun",
+      "patch": "2.2.38",
+      "tipo": "reversion",
+      "nota": "Reforma de Carril EXP: más daño base en H1/H2 al subir de nivel, pero se equilibra el estilo Tanque Roam aumentando el daño que recibe su clon.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidades 1 y 2",
+          "tipo": "ajuste",
+          "detalle": "Daño base: 280/320/360/400/440/480 → 280/320/370/430/500/580. Daño recibido por el clon: 150% → 180%."
+        }
+      ]
+    },
+    {
+      "hero": "chou",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: Habilidad 1 escala mejor por nivel y su definitiva cambia a escalado por Ataque Físico total.",
+      "habilidades": [
+        {
+          "habilidad": "Pasiva",
+          "tipo": "ajuste",
+          "detalle": "Daño del ataque básico mejorado: 180% AF total → 100 (+16 × nivel + 120% AF total)."
+        },
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "buff",
+          "detalle": "Daño base por golpe: 180/200/220/240/260/280 → 165/190/220/255/295/340."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Patada giratoria: 400/500/600 (+200% AF extra) → 175/240/350 (+160% AF total). Persecución: 480/580/680 (+240% AF extra) → 215/280/390 (+200% AF total)."
+        }
+      ]
+    },
+    {
+      "hero": "lapu_lapu",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: gran subida del daño base en Habilidad 1 mejorada y los tres cortes de su Espada Pesada.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "buff",
+          "detalle": "Daño base: 140–265 → 130/155/185/220/260/305. H1 mejorada: 250–400 → 230/280/330/380/430/480."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Tajo en salto: 300/400/500 → 300/420/600. Espada Pesada (primeros 2 golpes): 345/445/545 → 340/470/680. Tercer golpe: 440/580/720 → 440/605/880."
+        }
+      ]
+    },
+    {
+      "hero": "jawhead",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: más escalado físico en los misiles de Habilidad 1 (30% → 50%) y mayor daño base en su definitiva.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "buff",
+          "detalle": "Daño por golpe: 135–260 (+30% AF total) → 115/135/160/190/225/265 (+50% AF total)."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Daño base: 350/475/600 → 350/480/700."
+        }
+      ]
+    },
+    {
+      "hero": "thamuz",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: notable mejora de daño explosivo y aumento de Vida máxima con su definitiva en nivel 3.",
+      "habilidades": [
+        {
+          "habilidad": "Pasiva",
+          "tipo": "ajuste",
+          "detalle": "Daño de lava: 55 (+8 × nivel) (+60% AF total) → 60 (+10 × nivel) (+50% AF total)."
+        },
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "buff",
+          "detalle": "Lanzamiento base: 120–270 → 120/140/165/195/230/270. Daño continuo: 45–80 → 40/48/58/70/84/100."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Explosión base: 300/390/480 → 300/425/600. Continuo base: 30/45/60 → 30/42/60. Vida máx. extra: 800/1.000/1.200 → 800/1.100/1.600. Vel. de Ataque: 60%/80%/100% → 50%/70%/100%."
+        }
+      ]
+    },
+    {
+      "hero": "minsitthar",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: la detonación de su pasiva ahora escala con el nivel y Habilidad 2 pega más fuerte al maximizarse.",
+      "habilidades": [
+        {
+          "habilidad": "Pasiva",
+          "tipo": "buff",
+          "detalle": "Daño de detonación: 400 (+6% Vida máx. propia) → 300 (+20 × nivel) (+6% Vida máx. propia)."
+        },
+        {
+          "habilidad": "Habilidad 2",
+          "tipo": "buff",
+          "detalle": "Daño base de habilidad y básico mejorado: 100/120/140/160/180/200 → 100/120/145/175/210/250."
+        }
+      ]
+    },
+    {
+      "hero": "guinevere",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: fuerte aumento al daño base de Habilidad 1 y a la definitiva completa en nivel 3 (1.320 → 1.760).",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "buff",
+          "detalle": "Daño base: 300/345/390/435/480/525 → 280/325/380/445/520/605."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Daño base total: 880/1.100/1.320 → 880/1.210/1.760."
+        }
+      ]
+    },
+    {
+      "hero": "esmeralda",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: mayor escalado físico y mágico en Habilidad 2 y definitiva.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 2",
+          "tipo": "buff",
+          "detalle": "Daño físico base: 240–440 → 220/255/300/355/420/495. Daño mágico base: 300–550 → 280/325/380/445/520/605."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Daño base físico y mágico: 350/500/650 → 350/500/750."
+        }
+      ]
+    },
+    {
+      "hero": "terizla",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: el tercer martillazo de Habilidad 2 y el impacto + arrastre de su definitiva escalan mejor.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 2",
+          "tipo": "buff",
+          "detalle": "Tercer golpe (daño base): 225/270/315/360/405/450 → 225/270/320/375/435/500."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Impacto al suelo: 300/450/600 → 300/450/700. Tirón: 150/200/250 → 150/200/300."
+        }
+      ]
+    },
+    {
+      "hero": "benedetta",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Reforma de Carril EXP: gran subida del daño base en la sombra de Habilidad 1 y en su definitiva de nivel 3.",
+      "habilidades": [
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "buff",
+          "detalle": "Daño de sombra: 200–400 → 200/240/290/350/420/500. Daño de tajo: 75–200 → 75/90/110/135/165/200."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Daño base total: 1.560/1.820/2.080 → 1.560/1.885/2.405."
+        }
+      ]
+    },
+    {
+      "hero": "lancelot",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Se redujo el enfriamiento de sus habilidades de movilidad y aumentó su daño a mitad de partida.",
+      "habilidades": [
+        {
+          "habilidad": "Pasiva",
+          "tipo": "nerf",
+          "detalle": "Antes aumentaba todo el daño → ahora solo aumenta el daño de habilidades y ataques básicos."
+        },
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "buff",
+          "detalle": "Enfriamiento reducido: 14–10 s → 10–8 s."
+        },
+        {
+          "habilidad": "Habilidad 2",
+          "tipo": "buff",
+          "detalle": "Daño base aumentado: 220–370 → 220–420."
+        },
+        {
+          "habilidad": "Ulti",
+          "tipo": "buff",
+          "detalle": "Enfriamiento reducido: 36–28 s → 27–21 s. Daño base: 350–500 → 300–500."
+        }
+      ]
+    },
+    {
+      "hero": "nolan",
+      "patch": "2.2.38",
+      "tipo": "nerf",
+      "nota": "Se redujo ligeramente su daño durante las fases inicial y media de la partida.",
+      "habilidades": [
+        {
+          "habilidad": "Pasiva",
+          "tipo": "nerf",
+          "detalle": "Daño al activar grietas: 240 (+140% AF extra) → 210 (+125% AF extra)."
+        },
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "nerf",
+          "detalle": "Daño base: 230–480 → 230–430."
+        }
+      ]
+    },
+    {
+      "hero": "obsidia",
+      "patch": "2.2.38",
+      "tipo": "nerf",
+      "nota": "Tiradora orientada al juego tardío cuyo inicio superaba lo esperado: bajan su Ataque Físico base y el daño de Habilidad 1.",
+      "habilidades": [
+        {
+          "habilidad": "Atributos",
+          "tipo": "nerf",
+          "detalle": "Ataque Físico base: 120 → 112 (nivel 15: 204 → 196)."
+        },
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "nerf",
+          "detalle": "Daño: 325–500 (+80% AF total) → 275–450 (+70% AF total)."
         }
       ]
     },
     {
       "hero": "melissa",
-      "patch": "2.2.23",
+      "patch": "2.2.38",
       "tipo": "buff",
-      "nota": "Parche 11/11: reversión parcial de nerfs anteriores para devolverle consistencia en Oro.",
+      "nota": "Se extiende a todos los rangos la bonificación que antes solo tenía en Mítico Honorario y se refuerza su fase de líneas.",
       "habilidades": [
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "buff",
+          "detalle": "Enfriamiento reducido: 5–3,5 s → 4–2,5 s."
+        },
         {
           "habilidad": "Habilidad 2",
           "tipo": "buff",
-          "detalle": "Reversión parcial de ajustes previos; transferencia de daño ajustada (50%-60%) manteniendo control sobre su fase temprana."
+          "detalle": "Enfriamiento reducido: 9–6 s → 7,5–6 s."
         }
       ]
     },
     {
-      "hero": "hirara",
-      "patch": "2.2.16a",
-      "tipo": "nerf",
-      "nota": "Tocada en el 14/10; sigue siendo el ban más caliente del roster (68,3 %)."
+      "hero": "wanwan",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Aumento del daño de Wanwan al exponer debilidades durante las fases media y final de la partida.",
+      "habilidades": [
+        {
+          "habilidad": "Pasiva",
+          "tipo": "buff",
+          "detalle": "Daño extra al exponer una debilidad: 67 + 3 × nivel → 63 + 7 × nivel."
+        }
+      ]
     },
     {
-      "hero": "eudora",
-      "patch": "2.2.16a",
-      "tipo": "nerf",
-      "nota": "Bajó de rendimiento pero se mantiene en lista de bans (53,4 %) y en tier A."
-    },
-    {
-      "hero": "rafaela",
-      "patch": "2.2.16a",
-      "tipo": "nerf",
-      "nota": "Recorta parte de su sustain; aun así sigue siendo el roam con mejor win rate (55,0 %)."
-    },
-    {
-      "hero": "aulus",
-      "patch": "2.2.16a",
-      "tipo": "reversion",
-      "nota": "Se revierte parte del buff de 2.2.16, el que lo puso primero en la jungla (53,7 %)."
+      "hero": "natan",
+      "patch": "2.2.38",
+      "tipo": "buff",
+      "nota": "Mejora su desempeño en peleas cuando no hay oleadas de súbditos cerca otorgando cargas dobles al acertar habilidades.",
+      "habilidades": [
+        {
+          "habilidad": "Pasiva",
+          "tipo": "buff",
+          "detalle": "Ahora gana 2 cargas de Entrelazamiento cuando sus habilidades golpean héroes enemigos o invocaciones. Vel. de Ataque por carga: 7,5% fijo → 4,5% + 0,2% × nivel. Vel. de Mov. por carga: 5% fijo → 3,5% + 0,1% × nivel."
+        }
+      ]
     },
     {
       "hero": "kalea",
-      "patch": "2.2.16a",
-      "tipo": "buff",
-      "nota": "Recibe el buff del parche."
+      "patch": "2.2.38",
+      "tipo": "nerf",
+      "nota": "Estaba demasiado fuerte al inicio de la partida: se recorta el daño de su básico mejorado, su curación temprana y Habilidad 1.",
+      "habilidades": [
+        {
+          "habilidad": "Pasiva",
+          "tipo": "nerf",
+          "detalle": "Daño base del 3.er básico mejorado: 120 → 100. Regeneración de vida: 12% → (9 + 0,2 × nivel)% de Vida máx."
+        },
+        {
+          "habilidad": "Habilidad 1",
+          "tipo": "nerf",
+          "detalle": "Daño base: 200–450 → 150–400."
+        }
+      ]
     },
     {
-      "hero": "argus",
-      "patch": "2.2.16",
-      "tipo": "buff",
-      "nota": "Paquete de jungla y EXP de 2.2.16."
+      "hero": "fredrinn",
+      "patch": "2.2.38",
+      "tipo": "reversion",
+      "nota": "Ajuste de clasificación oficial: su rol principal pasa a ser Tanque antes que Combatiente.",
+      "habilidades": [
+        {
+          "habilidad": "Rol oficial",
+          "tipo": "ajuste",
+          "detalle": "Clasificación: Combatiente / Tanque → Tanque / Combatiente."
+        }
+      ]
     },
     {
-      "hero": "aldous",
-      "patch": "2.2.16",
-      "tipo": "buff",
-      "nota": "Paquete de jungla y EXP de 2.2.16."
+      "hero": "angela",
+      "patch": "2.2.38",
+      "tipo": "reversion",
+      "nota": "Mejora visual en el minimapa cuando Angela se une a un aliado con su definitiva.",
+      "habilidades": [
+        {
+          "habilidad": "Ulti",
+          "tipo": "ajuste",
+          "detalle": "Al acoplarse a un aliado, el retrato de Angela desaparece del minimapa y aparece un marcador especial sobre el retrato del aliado protegido."
+        }
+      ]
     },
     {
-      "hero": "lukas",
-      "patch": "2.2.16",
-      "tipo": "buff",
-      "nota": "Paquete de jungla y EXP de 2.2.16."
-    },
-    {
-      "hero": "aulus",
-      "patch": "2.2.16",
-      "tipo": "buff",
-      "nota": "El buff que 2.2.16a revierte a medias."
-    },
-    {
-      "hero": "alpha",
-      "patch": "2.2.16",
-      "tipo": "buff",
-      "nota": "Paquete de jungla y EXP de 2.2.16."
-    },
-    {
-      "hero": "cici",
-      "patch": "2.2.16",
-      "tipo": "buff",
-      "nota": "Paquete de jungla y EXP de 2.2.16."
-    },
-    {
-      "hero": "karina",
-      "patch": "2.2.16",
-      "tipo": "buff",
-      "nota": "Paquete de jungla y EXP de 2.2.16."
+      "hero": "khufra",
+      "patch": "2.2.38",
+      "tipo": "reversion",
+      "nota": "Optimización de respuesta en su ataque básico mejorado (además protagoniza la skin de Temporada 43 «Conde de las Maldiciones»).",
+      "habilidades": [
+        {
+          "habilidad": "Pasiva",
+          "tipo": "ajuste",
+          "detalle": "El ataque básico mejorado ahora se consume de inmediato al lanzarse en vez de esperar a impactar."
+        }
+      ]
     }
   ]
 }
