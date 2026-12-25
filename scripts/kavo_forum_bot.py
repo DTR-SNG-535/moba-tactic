@@ -59,6 +59,12 @@ YOUTUBE_FEEDS: tuple[tuple[str, str, str, str], ...] = (
         "es",
     ),
     (
+        "UCJHgtiy9GIvrQYoeWKQ-lTg",
+        "MLBB ES Esports",
+        "mlbb_esports",
+        "es",
+    ),
+    (
         "UCGDBvV0HAzYAbtkC4Ao1Dbw",
         "Joyami",
         "creator_es",
@@ -67,6 +73,12 @@ YOUTUBE_FEEDS: tuple[tuple[str, str, str, str], ...] = (
     (
         "UC4QwU-7q5WVICx8qOsM6r1g",
         "MOBADOS",
+        "creator_es",
+        "es",
+    ),
+    (
+        "UCDOa12rTvL90u9rAuo8bXeA",
+        "Chino Oda",
         "creator_es",
         "es",
     ),
@@ -309,7 +321,7 @@ def fetch_youtube_candidates(cutoff: datetime) -> list[CandidateItem]:
             clean_title = re.sub(r"\s{2,}", " ", clean_title).strip(" -|")
             cat, btag, base_score = _classify(clean_title, desc, source_tag)
             # Prioriza canales y creadores en español + recencia y vistas
-            lang_bonus = 10 if lang == "es" else 0
+            lang_bonus = 18 if lang == "es" else 0
             age_h = max(0.0, (datetime.now(timezone.utc) - pub).total_seconds() / 3600.0)
             recency_bonus = max(0, int(12 - min(12.0, age_h / 12.0)))
             view_bonus = 6 if views >= 50000 else (3 if views >= 10000 else 0)
@@ -500,6 +512,8 @@ def draft_with_gemini(item: CandidateItem, api_key: str) -> tuple[str, str] | No
         "Redacta UNA publicación breve, atractiva y 100% fiel a la fuente (NO inventes fechas, cifras, "
         "habilidades ni datos que no estén explícitamente en la fuente).\n"
         "Si el contenido está en inglés, tradúcelo y adáptalo a español natural.\n"
+        "Usa vocabulario auténtico de MLBB: 'jugadores', 'héroes', 'Tierra del Amanecer' (Land of Dawn), 'rankeds' / 'clasificatorias'.\n"
+        "PROHIBIDO usar palabras de otros juegos como 'invocadores', 'la Grieta' o 'campeones'.\n"
         "Devuelve JSON estricto con:\n"
         '- "title": máximo 110 caracteres, en español claro y llamativo.\n'
         '- "body": entre 160 y 480 caracteres en español natural, tono táctico y cercano, '
@@ -727,7 +741,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Kavo Bot curador de noticias/videos para MOBACHAT")
     parser.add_argument("--dry-run", action="store_true", help="Investiga y redacta sin publicar ni guardar estado")
     parser.add_argument("--publish", action="store_true", help="Publica en Supabase usando SUPABASE_SERVICE_ROLE_KEY")
-    parser.add_argument("--max-posts", type=int, default=2, help="Máximo de publicaciones por ejecución (default: 2)")
+    parser.add_argument("--max-posts", type=int, default=4, help="Máximo de publicaciones por ejecución (default: 4)")
     parser.add_argument("--days", type=int, default=7, help="Ventana de días hacia atrás (default: 7)")
     parser.add_argument("--include-news-json", action="store_true", help="También incluye items recientes de data/news.json")
     parser.add_argument("--json-out", default="", help="Opcional: guarda el borrador completo en un archivo JSON")
@@ -846,6 +860,9 @@ def main() -> int:
                 send_discord_summary(discord_webhook, published)
             except Exception as exc:
                 print(f"[WARN] Discord webhook falló: {exc}")
+    if do_publish and chosen and not published:
+        print("[ERROR] No se pudo publicar ningún elemento en Supabase.")
+        return 1
     return 0
 
 

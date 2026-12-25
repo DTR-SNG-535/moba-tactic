@@ -23,25 +23,113 @@
       var autoplay = (autoRaw === "0" || autoRaw === "false") ? "0" : "1";
       var mute = (muteRaw === "1" || muteRaw === "true") ? "1" : "0";
       var mount = document.getElementById("mount");
+      var activeIframe = null;
+      var pendingMute = null;
+      var curTime = 0;
+      var duration = 0;
+      var isPlaying = (autoplay === "1");
+
+      window.addEventListener("message", function (ev) {
+        if (!ev || !ev.data) return;
+        var msg = ev.data;
+        if (typeof msg === "string") {
+          try { msg = JSON.parse(msg); } catch (_e) { return; }
+        }
+        if (msg && msg.event === "infoDelivery" && msg.info) {
+          if (typeof msg.info.currentTime === "number") curTime = msg.info.currentTime;
+          if (typeof msg.info.duration === "number") duration = msg.info.duration;
+          if (typeof msg.info.playerState === "number") {
+            isPlaying = (msg.info.playerState === 1 || msg.info.playerState === 3);
+          }
+        }
+      });
+
+      function sendYtCommand(func, args) {
+        if (!activeIframe || !activeIframe.contentWindow) return;
+        try {
+          activeIframe.contentWindow.postMessage(
+            JSON.stringify({ event: "command", func: func, args: args || "" }),
+            "*"
+          );
+        } catch (_err) {}
+      }
+
+      function buildIframe(vid, ap, mt) {
+        var iframe = document.createElement("iframe");
+        iframe.id = "yt-player";
+        var src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(vid)
+          + "?playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&fs=1&enablejsapi=1&autoplay=" + ap
+          + "&mute=" + mt
+          + "&origin=" + encodeURIComponent(window.location.origin);
+        iframe.src = src;
+        iframe.title = "MOBA TACTIC Video";
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
+        iframe.setAttribute("allowfullscreen", "true");
+        iframe.addEventListener("load", function () {
+          try {
+            iframe.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*");
+          } catch (_e) {}
+          if (pendingMute !== null) {
+            sendYtCommand(pendingMute ? "mute" : "unMute");
+            pendingMute = null;
+          }
+        });
+        mount.className = "";
+        mount.textContent = "";
+        mount.style.width = "100%";
+        mount.style.height = "100%";
+        mount.appendChild(iframe);
+        activeIframe = iframe;
+      }
+
+      window.mobaSetMuted = function (flag) {
+        var m = !!flag;
+        pendingMute = m;
+        sendYtCommand(m ? "mute" : "unMute");
+        if (!m) {
+          sendYtCommand("setVolume", [100]);
+          sendYtCommand("playVideo");
+          isPlaying = true;
+        }
+        return true;
+      };
+
+      window.mobaSetPlaying = function (flag) {
+        var p = !!flag;
+        isPlaying = p;
+        sendYtCommand(p ? "playVideo" : "pauseVideo");
+        return p;
+      };
+
+      window.mobaTogglePlay = function () {
+        isPlaying = !isPlaying;
+        sendYtCommand(isPlaying ? "playVideo" : "pauseVideo");
+        return isPlaying;
+      };
+
+      window.mobaSeekDelta = function (deltaSec) {
+        var d = Number(deltaSec) || 0;
+        var target = Math.max(0, curTime + d);
+        if (duration > 0) target = Math.min(duration, target);
+        curTime = target;
+        sendYtCommand("seekTo", [target, true]);
+        return target;
+      };
+
+      window.mobaLoadVideo = function (vid, mutedFlag) {
+        if (!/^[A-Za-z0-9_-]{11}$/.test(String(vid || ""))) return false;
+        curTime = 0;
+        duration = 0;
+        buildIframe(String(vid), "1", mutedFlag ? "1" : "0");
+        return true;
+      };
+
       if (!/^[A-Za-z0-9_-]{11}$/.test(raw)) {
         mount.textContent = "Video no disponible o enlace inválido.";
         return;
       }
-      var iframe = document.createElement("iframe");
-      var src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(raw)
-        + "?playsinline=1&rel=0&modestbranding=1&enablejsapi=1&autoplay=" + autoplay
-        + "&mute=" + mute
-        + "&origin=" + encodeURIComponent(window.location.origin);
-      iframe.src = src;
-      iframe.title = "MOBA TACTIC Video";
-      iframe.referrerPolicy = "strict-origin-when-cross-origin";
-      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
-      iframe.setAttribute("allowfullscreen", "true");
-      mount.className = "";
-      mount.textContent = "";
-      mount.style.width = "100%";
-      mount.style.height = "100%";
-      mount.appendChild(iframe);
+      buildIframe(raw, autoplay, mute);
     })();
   </script>
 </body>

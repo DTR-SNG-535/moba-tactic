@@ -15,9 +15,9 @@ on:
           - "true"
           - "false"
       max_posts:
-        description: "Máximo de publicaciones en esta corrida (1-4)"
+        description: "Máximo de publicaciones en esta corrida (1-6)"
         required: false
-        default: "2"
+        default: "4"
         type: string
 
 permissions:
@@ -42,7 +42,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
-          MAX_POSTS="${{ inputs.max_posts || '2' }}"
+          MAX_POSTS="${{ inputs.max_posts || '4' }}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
             python scripts/kavo_forum_bot.py --dry-run --max-posts "$MAX_POSTS"
           elif [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
