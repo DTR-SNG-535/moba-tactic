@@ -256,11 +256,11 @@ def _classify(title: str, desc: str, source_tag: str) -> tuple[str, str, int]:
     """Devuelve `(category, banner_tag, relevance_score)` usando límites de palabra reales."""
     t_low = (title or "").lower()
     blob = f"{t_low} {(desc or '').lower()}"
-    if source_tag == "mlbb_esports" or _has_any_word(
+    if source_tag in ("mlbb_esports", "mlbb_latam_live") or _has_any_word(
         t_low if source_tag in ("creator_es", "creator_en") else blob,
-        ("m8", "world championship", "mpl", "wild card", "esports", "team falcons", "navi", "fnatic", "onic", "rrq", "liquid"),
+        ("m8", "world championship", "mpl", "wild card", "cross group", "en vivo", "esports", "team falcons", "navi", "fnatic", "onic", "rrq", "liquid", "saigon phantom", "fut esports"),
     ):
-        return "m8", "ESPORTS · MUNDIAL M8", 92
+        return "m8", "ESPORTS · MUNDIAL M8", 94
     if _has_any_word(
         t_low if source_tag in ("creator_es", "creator_en") else blob,
         ("patch", "parche", "miniparche", "balance", "adjustment", "ajustes", "revamp", "buff", "buffs", "nerf", "nerfs", "patch notes", "update notes"),
@@ -320,21 +320,42 @@ def fetch_youtube_candidates(cutoff: datetime) -> list[CandidateItem]:
             clean_title = re.sub(r"\s*\|\s*Mobile Legends:\s*Bang Bang\s*$", "", clean_title, flags=re.IGNORECASE)
             clean_title = re.sub(r"\s{2,}", " ", clean_title).strip(" -|")
             cat, btag, base_score = _classify(clean_title, desc, source_tag)
-            # Prioriza canales y creadores en español + recencia y vistas
-            lang_bonus = 18 if lang == "es" else 0
+            # Prioriza especialmente el canal oficial en español (@MLBBLATAM) y creadores ES
+            if source_tag == "mlbb_latam":
+                lang_bonus = 28
+            elif lang == "es":
+                lang_bonus = 18
+            else:
+                lang_bonus = 0
             age_h = max(0.0, (datetime.now(timezone.utc) - pub).total_seconds() / 3600.0)
             recency_bonus = max(0, int(12 - min(12.0, age_h / 12.0)))
             view_bonus = 6 if views >= 50000 else (3 if views >= 10000 else 0)
             # Evitar videos puramente de agradecimiento / shorts genéricos salvo que sean muy relevantes
             if any(skip in clean_title.lower() for skip in ("appreciation video", "short clip", "meme")):
                 base_score -= 18
+            link_el = entry.find("a:link", ns)
+            link_href = (link_el.attrib.get("href", "") if link_el is not None else "").lower()
+            is_short = "/shorts/" in link_href
+            if not is_short:
+                try:
+                    class _NoRedir(urllib.request.HTTPRedirectHandler):
+                        def redirect_request(self, req, fp, code, msg, headers, newurl):
+                            return None
+                    op = urllib.request.build_opener(urllib.request.HTTPSHandler(context=_ssl_context()), _NoRedir())
+                    req_s = urllib.request.Request(f"https://www.youtube.com/shorts/{vid}", method="HEAD", headers={"User-Agent": _USER_AGENT})
+                    with op.open(req_s, timeout=4.0) as sr:
+                        is_short = int(getattr(sr, "status", 0) or 0) == 200
+                except Exception:
+                    is_short = False
+            if is_short and "SHORT" not in btag.upper():
+                btag = f"{btag} · SHORT"
             is_third_party = source_tag in ("creator_es", "creator_en")
             items.append(
                 CandidateItem(
                     dedup_key=f"yt:{vid}",
                     source_kind="youtube",
                     source_name=channel_name,
-                    source_url=f"https://www.youtube.com/watch?v={vid}",
+                    source_url=f"https://www.youtube.com/shorts/{vid}" if is_short else f"https://www.youtube.com/watch?v={vid}",
                     published_at=pub,
                     raw_title=clean_title,
                     raw_summary=desc[:900],
@@ -351,6 +372,7 @@ def fetch_youtube_candidates(cutoff: datetime) -> list[CandidateItem]:
                         "lang": lang,
                         "is_third_party": is_third_party,
                         "source_tag": source_tag,
+                        "is_short": is_short,
                     },
                 )
             )
@@ -766,6 +788,30 @@ def main() -> int:
     print(f"[Kavo] En foro remoto: {len(remote_yt)} videos, {len(remote_titles)} títulos | estado local: {len(seen_keys)}")
 
     candidates: list[CandidateItem] = []
+    # Transmisiones / finales oficiales destacadas en español (se publican una sola vez si no están en el foro)
+    candidates.append(
+        CandidateItem(
+            dedup_key="yt:fOYqfyb_ZlQ",
+            source_kind="youtube",
+            source_name="Mobile Legends: Bang Bang Español",
+            source_url="https://www.youtube.com/watch?v=fOYqfyb_ZlQ",
+            published_at=datetime.now(timezone.utc),
+            raw_title="[EN VIVO] M8 WILD CARD Día 4 | Final Cross Group (SSP vs FUT Esports)",
+            raw_summary=(
+                "Gran final del Cross Group del M8 Wild Card en español: Saigon Phantom (SSP) vs "
+                "FUT Esports (FUT), serie al mejor de 5 (Bo5) por el último boleto al Main Stage del "
+                "Campeonato Mundial M8. Transmisión oficial de Mobile Legends: Bang Bang Español."
+            ),
+            category="m8",
+            banner_tag="FINAL WILD CARD · M8",
+            banner_title="M8 WILD CARD · DÍA 4",
+            youtube_id="fOYqfyb_ZlQ",
+            youtube_author="Mobile Legends: Bang Bang Español",
+            image_url="",
+            score=160,
+            extra={"lang": "es", "is_third_party": False, "source_tag": "mlbb_latam_live"},
+        )
+    )
     candidates.extend(fetch_youtube_candidates(cutoff))
     candidates.extend(fetch_fandom_patch_candidate())
     if args.include_news_json:
