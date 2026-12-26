@@ -15,9 +15,9 @@ on:
           - "true"
           - "false"
       max_posts:
-        description: "Máximo de publicaciones en esta corrida (1-6)"
+        description: "Máximo de publicaciones en esta corrida (1-10)"
         required: false
-        default: "4"
+        default: "5"
         type: string
 
 permissions:
@@ -42,14 +42,14 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
-          MAX_POSTS="${{ inputs.max_posts || '4' }}"
+          MAX_POSTS="${{ inputs.max_posts || '5' }}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
-            python scripts/kavo_forum_bot.py --dry-run --max-posts "$MAX_POSTS"
+            python scripts/kavo_forum_bot.py --dry-run --include-news-json --max-posts "$MAX_POSTS"
           elif [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
             echo "SUPABASE_SERVICE_ROLE_KEY no está configurado aún; ejecutando en modo --dry-run."
-            python scripts/kavo_forum_bot.py --dry-run --max-posts "$MAX_POSTS"
+            python scripts/kavo_forum_bot.py --dry-run --include-news-json --max-posts "$MAX_POSTS"
           else
-            python scripts/kavo_forum_bot.py --publish --max-posts "$MAX_POSTS"
+            python scripts/kavo_forum_bot.py --publish --include-news-json --max-posts "$MAX_POSTS"
           fi
 
       - name: Commit updated Kavo bot state

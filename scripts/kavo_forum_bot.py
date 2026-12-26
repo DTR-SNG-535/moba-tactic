@@ -635,14 +635,15 @@ def draft_template(item: CandidateItem) -> tuple[str, str]:
 
 def load_state() -> dict[str, Any]:
     if not STATE_FILE.is_file():
-        return {"posted_keys": [], "last_run_at": ""}
+        return {"posted_keys": [], "recent_sources": [], "last_run_at": ""}
     try:
         data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
         if isinstance(data, dict):
+            data.setdefault("recent_sources", [])
             return data
     except Exception:
         pass
-    return {"posted_keys": [], "last_run_at": ""}
+    return {"posted_keys": [], "recent_sources": [], "last_run_at": ""}
 
 
 def save_state(state: dict[str, Any]) -> None:
@@ -650,6 +651,8 @@ def save_state(state: dict[str, Any]) -> None:
     # Limita historial local a los últimos 400 elementos para mantener el repo liviano
     keys = list(dict.fromkeys(str(k) for k in (state.get("posted_keys") or [])))[-400:]
     state["posted_keys"] = keys
+    recent = [str(s) for s in (state.get("recent_sources") or []) if str(s).strip()][-20:]
+    state["recent_sources"] = recent
     STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
@@ -679,25 +682,68 @@ def fetch_existing_remote_dedup(supabase_url: str, public_key: str) -> tuple[set
     return yt_ids, titles
 
 
-def select_diverse_candidates(candidates: list[CandidateItem], max_posts: int) -> list[CandidateItem]:
-    """Elige los mejores candidatos priorizando variedad de categorías (1 por categoría primero)."""
-    ranked = sorted(candidates, key=lambda c: (c.score, c.published_at), reverse=True)
+def select_diverse_candidates(
+    candidates: list[CandidateItem],
+    max_posts: int,
+    *,
+    recent_sources: list[str] | None = None,
+    max_per_source: int = 2,
+) -> list[CandidateItem]:
+    """Elige candidatos priorizando rotación entre canales/fuentes y variedad de categorías.
+
+    - Aplica penalización temporal a canales que publicaron recientemente (evita que un solo
+      creador como MOBADOS domine todas las rondas).
+    - Pasada 1: máx. 1 por canal y 1 por categoría.
+    - Pasada 2: máx. 1 por canal (llena hasta `max_posts` con canales distintos).
+    - Pasada 3 (solo si faltan canales nuevos): permite hasta `max_per_source` (2) por canal.
+    """
+    recent_counts: dict[str, int] = {}
+    for s in (recent_sources or [])[-12:]:
+        k = (s or "").strip().lower()
+        if k:
+            recent_counts[k] = recent_counts.get(k, 0) + 1
+
+    def _effective_rank(c: CandidateItem) -> tuple[int, datetime]:
+        penalty = min(45, recent_counts.get(c.source_name.strip().lower(), 0) * 15)
+        kind_bonus = 6 if c.source_kind in ("patch", "news") else 0
+        return (c.score + kind_bonus - penalty, c.published_at)
+
+    ranked = sorted(candidates, key=_effective_rank, reverse=True)
     selected: list[CandidateItem] = []
+    chosen_keys: set[str] = set()
     used_cats: set[str] = set()
+    source_counts: dict[str, int] = {}
+
+    def _add(c: CandidateItem) -> None:
+        sk = c.source_name.strip().lower()
+        selected.append(c)
+        chosen_keys.add(c.dedup_key)
+        used_cats.add(c.category)
+        source_counts[sk] = source_counts.get(sk, 0) + 1
+
+    # Pasada 1: 1 por canal Y 1 por categoría
     for c in ranked:
         if len(selected) >= max_posts:
             break
-        if c.category not in used_cats:
-            selected.append(c)
-            used_cats.add(c.category)
+        sk = c.source_name.strip().lower()
+        if source_counts.get(sk, 0) == 0 and c.category not in used_cats:
+            _add(c)
+    # Pasada 2: 1 por canal aunque se repita categoría
     if len(selected) < max_posts:
-        chosen_keys = {c.dedup_key for c in selected}
         for c in ranked:
             if len(selected) >= max_posts:
                 break
-            if c.dedup_key not in chosen_keys:
-                selected.append(c)
-                chosen_keys.add(c.dedup_key)
+            sk = c.source_name.strip().lower()
+            if c.dedup_key not in chosen_keys and source_counts.get(sk, 0) == 0:
+                _add(c)
+    # Pasada 3: respaldo estricto (máx. 2 del mismo canal si faltan fuentes nuevas)
+    if len(selected) < max_posts:
+        for c in ranked:
+            if len(selected) >= max_posts:
+                break
+            sk = c.source_name.strip().lower()
+            if c.dedup_key not in chosen_keys and source_counts.get(sk, 0) < max_per_source:
+                _add(c)
     return selected
 
 
@@ -767,13 +813,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Kavo Bot curador de noticias/videos para MOBACHAT")
     parser.add_argument("--dry-run", action="store_true", help="Investiga y redacta sin publicar ni guardar estado")
     parser.add_argument("--publish", action="store_true", help="Publica en Supabase usando SUPABASE_SERVICE_ROLE_KEY")
-    parser.add_argument("--max-posts", type=int, default=4, help="Máximo de publicaciones por ejecución (default: 4)")
+    parser.add_argument("--max-posts", type=int, default=5, help="Máximo de publicaciones por ejecución (default: 5)")
     parser.add_argument("--days", type=int, default=7, help="Ventana de días hacia atrás (default: 7)")
     parser.add_argument("--include-news-json", action="store_true", help="También incluye items recientes de data/news.json")
     parser.add_argument("--json-out", default="", help="Opcional: guarda el borrador completo en un archivo JSON")
     args = parser.parse_args()
 
-    max_posts = max(1, min(6, int(args.max_posts)))
+    max_posts = max(1, min(10, int(args.max_posts)))
     cutoff = datetime.now(timezone.utc) - timedelta(days=max(1, int(args.days)))
     supabase_url = os.environ.get("SUPABASE_URL", DEFAULT_SUPABASE_URL).strip() or DEFAULT_SUPABASE_URL
     public_key = os.environ.get("SUPABASE_PUBLISHABLE_KEY", DEFAULT_SUPABASE_PUBLIC_KEY).strip() or DEFAULT_SUPABASE_PUBLIC_KEY
@@ -790,6 +836,7 @@ def main() -> int:
     seen_keys = set(str(k) for k in (state.get("posted_keys") or []))
     remote_yt, remote_titles = fetch_existing_remote_dedup(supabase_url, public_key)
     print(f"[Kavo] En foro remoto: {len(remote_yt)} videos, {len(remote_titles)} títulos | estado local: {len(seen_keys)}")
+    recent_sources = [str(s) for s in (state.get("recent_sources") or []) if str(s).strip()]
 
     candidates: list[CandidateItem] = []
     # Transmisiones / finales oficiales destacadas en español (se publican una sola vez si no están en el foro)
@@ -837,7 +884,7 @@ def main() -> int:
         fresh.append(c)
 
     print(f"[Kavo] Encontrados {len(candidates)} items recientes -> {len(fresh)} nuevos sin duplicar")
-    chosen = select_diverse_candidates(fresh, max_posts=max_posts)
+    chosen = select_diverse_candidates(fresh, max_posts=max_posts, recent_sources=recent_sources)
     if not chosen:
         print("[Kavo] Sin novedades pendientes por publicar.")
         return 0
@@ -903,6 +950,7 @@ def main() -> int:
 
     if published:
         state["posted_keys"] = list(seen_keys)
+        state["recent_sources"] = [*recent_sources, *(c.source_name for c in published)][-20:]
         state["last_run_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         save_state(state)
         if discord_webhook:
