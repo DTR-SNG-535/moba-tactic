@@ -342,7 +342,11 @@ def fetch_youtube_candidates(cutoff: datetime) -> list[CandidateItem]:
                         def redirect_request(self, req, fp, code, msg, headers, newurl):
                             return None
                     op = urllib.request.build_opener(urllib.request.HTTPSHandler(context=_ssl_context()), _NoRedir())
-                    req_s = urllib.request.Request(f"https://www.youtube.com/shorts/{vid}", method="HEAD", headers={"User-Agent": _USER_AGENT})
+                    req_s = urllib.request.Request(
+                        f"https://www.youtube.com/shorts/{vid}",
+                        method="HEAD",
+                        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"},
+                    )
                     with op.open(req_s, timeout=4.0) as sr:
                         is_short = int(getattr(sr, "status", 0) or 0) == 200
                 except Exception:
