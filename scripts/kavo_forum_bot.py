@@ -4,10 +4,11 @@ Fuentes verificadas (sin scraping agresivo ni API keys obligatorias):
   1. RSS oficial YouTube · Mobile Legends: Bang Bang (UCqmld-BIYME2i_ooRTo1EOg)
   2. RSS oficial YouTube · MLBB eSports (UCMncR-XXNXhMyJELEgCrHlg)
   3. API oficial de MediaWiki · Patch Notes en Fandom (filtra Advance Server)
-  4. Noticias curadas en `data/news.json` (opcional)
+  4. Artículos e imágenes web de GamingonPhone MLBB (RSS + `og:image` + banners CDN)
+  5. Noticias curadas en `data/news.json` (opcional, con banners CDN automáticos)
 
 Seguridad y transparencia:
-  - Identidad clara de bot: `Kavo · Radar MLBB` (`@kavotactic`).
+  - Identidad clara de bot: `Kavo · Radar MLBB` (`@kavo`).
   - No descarga ni resube videos con derechos de autor: usa `youtube_id` (embed oficial).
   - Deduplica contra `forum_posts` en vivo y contra `data/kavo_bot_state.json`.
   - Límite antispam por defecto: máx. 2 publicaciones por ejecución.
@@ -47,8 +48,13 @@ DEFAULT_SUPABASE_URL = "https://gepaqivrewsylvjxmxtd.supabase.co"
 DEFAULT_SUPABASE_PUBLIC_KEY = "sb_publishable_yNgfySm04RfQuUzrilk7Mw_96WNGE7S"
 
 KAVO_AUTHOR_NAME = "Kavo · Radar MLBB"
-KAVO_HANDLE = "@kavotactic"
+KAVO_HANDLE = "@kavo"
 KAVO_AVATAR_COLOR = "#38BDF8"
+CDN_HERO_BANNERS_BASE = "https://cdn.mobatactic.com/assets/heroes"
+WEB_PACK_FILE = ROOT / "data" / "web_pack.json"
+ARTICLE_FEEDS: tuple[tuple[str, str], ...] = (
+    ("https://gamingonphone.com/tag/mobile-legends/feed/", "GamingonPhone"),
+)
 
 YOUTUBE_FEEDS: tuple[tuple[str, str, str, str], ...] = (
     # Canales oficiales en español y creadores hispanohablantes destacados (prioridad ES)
@@ -257,12 +263,12 @@ def _classify(title: str, desc: str, source_tag: str) -> tuple[str, str, int]:
     t_low = (title or "").lower()
     blob = f"{t_low} {(desc or '').lower()}"
     if source_tag in ("mlbb_esports", "mlbb_latam_live") or _has_any_word(
-        t_low if source_tag in ("creator_es", "creator_en") else blob,
+        t_low if source_tag in ("creator_es", "creator_en", "article") else blob,
         ("m8", "world championship", "mpl", "wild card", "cross group", "en vivo", "esports", "team falcons", "navi", "fnatic", "onic", "rrq", "liquid", "saigon phantom", "fut esports"),
     ):
         return "m8", "ESPORTS · MUNDIAL M8", 94
     if _has_any_word(
-        t_low if source_tag in ("creator_es", "creator_en") else blob,
+        t_low if source_tag in ("creator_es", "creator_en", "article") else blob,
         ("patch", "parche", "miniparche", "balance", "adjustment", "ajustes", "revamp", "buff", "buffs", "nerf", "nerfs", "patch notes", "update notes"),
     ):
         return "parches", "PARCHES Y ACTUALIZACIONES", 90
@@ -281,8 +287,89 @@ def _classify(title: str, desc: str, source_tag: str) -> tuple[str, str, int]:
 
 def _short_banner_title(title: str) -> str:
     clean = re.sub(r"\s*\|\s*Mobile Legends.*$", "", title, flags=re.IGNORECASE).strip()
+    clean = re.sub(r"[/|]+", " · ", clean)
     clean = re.sub(r"[^\w\s:·\-&!¡¿?\"'áéíóúÁÉÍÓÚñÑ]", "", clean).strip()
+    clean = re.sub(r"\s{2,}", " ", clean)
     return (clean[:36] + "…") if len(clean) > 37 else clean.upper()
+
+
+_HERO_PATTERNS: list[tuple[re.Pattern[str], str]] | None = None
+
+
+def _hero_patterns() -> list[tuple[re.Pattern[str], str]]:
+    global _HERO_PATTERNS
+    if _HERO_PATTERNS is not None:
+        return _HERO_PATTERNS
+    entries: list[tuple[str, str]] = [("dori", "Dori")]
+    seen: set[str] = {"dori"}
+    if WEB_PACK_FILE.is_file():
+        try:
+            data = json.loads(WEB_PACK_FILE.read_text(encoding="utf-8"))
+            for h in data.get("heroes") or []:
+                hid = str(h.get("id") or "").strip()
+                name = str(h.get("name") or "").strip()
+                if hid and name and hid not in seen:
+                    seen.add(hid)
+                    entries.append((hid, name))
+        except Exception:
+            pass
+    entries.sort(key=lambda pair: len(pair[1]), reverse=True)
+    _HERO_PATTERNS = [
+        (re.compile(rf"(?<![a-z0-9áéíóúñ]){re.escape(name)}(?![a-z0-9áéíóúñ])", re.IGNORECASE), hid)
+        for hid, name in entries
+        if len(name) >= 3
+    ]
+    return _HERO_PATTERNS
+
+
+def _match_hero_ids(title: str, body: str = "", *, limit: int = 4) -> list[str]:
+    found: list[str] = []
+    seen: set[str] = set()
+    for segment in (title, body):
+        for pat, hid in _hero_patterns():
+            if hid in seen:
+                continue
+            if pat.search(segment):
+                seen.add(hid)
+                found.append(hid)
+                if len(found) >= limit:
+                    return found
+    return found
+
+
+def _encode_image_field(urls: list[str], ratios: list[float] | None = None) -> str:
+    clean_urls = [str(u).strip() for u in urls if str(u).strip()][:10]
+    if not clean_urls:
+        return ""
+    clean_ratios = [
+        round(float(ratios[i]), 4) if (ratios and i < len(ratios) and ratios[i] > 0) else 1.7778
+        for i in range(len(clean_urls))
+    ]
+    return json.dumps({"v": 2, "urls": clean_urls, "ratios": clean_ratios}, ensure_ascii=False)
+
+
+def _hero_banners_field(title: str, body: str = "", *, limit: int = 4) -> str:
+    hids = _match_hero_ids(title, body, limit=limit)
+    if not hids:
+        return ""
+    urls = [f"{CDN_HERO_BANNERS_BASE}/{hid}_banner.webp" for hid in hids]
+    return _encode_image_field(urls, [1.7778] * len(urls))
+
+
+def _og_image_conflicts_with_hero(img_url: str, hero_ids: list[str]) -> bool:
+    """Detecta portadas genéricas de otro héroe (ej. Baxia en noticia de Franco)."""
+    if not img_url or not hero_ids:
+        return False
+    low_url = img_url.lower()
+    primary = hero_ids[0].lower().replace("_", "-")
+    if primary in low_url or hero_ids[0].lower() in low_url:
+        return False
+    for _pat, hid in _hero_patterns():
+        if hid in hero_ids or len(hid) < 4:
+            continue
+        if re.search(rf"(?<![a-z0-9]){re.escape(hid)}(?![a-z0-9])", low_url):
+            return True
+    return False
 
 
 def fetch_youtube_candidates(cutoff: datetime) -> list[CandidateItem]:
@@ -421,7 +508,23 @@ def fetch_fandom_patch_candidate() -> list[CandidateItem]:
     if best is None:
         return []
     _, ver_str, page_title, page_url = best
-    og_img = _fetch_og_image(page_url)
+    img_field = ""
+    try:
+        pi_url = (
+            "https://mobile-legends.fandom.com/api.php"
+            f"?action=query&titles={urllib.parse.quote(page_title)}&prop=pageimages&pithumbsize=1024&format=json"
+        )
+        pi_data = json.loads(_http_get(pi_url, timeout_s=10.0).decode("utf-8", errors="ignore"))
+        for page_obj in (pi_data.get("query", {}).get("pages") or {}).values():
+            src = str((page_obj.get("thumbnail") or {}).get("source") or "").strip()
+            if src.startswith("https://"):
+                img_field = _encode_image_field([src], [1.7778])
+                break
+    except Exception:
+        pass
+    if not img_field:
+        og_img = _fetch_og_image(page_url)
+        img_field = _encode_image_field([og_img], [1.7778]) if og_img else _hero_banners_field(page_title)
     return [
         CandidateItem(
             dedup_key=f"patch:{ver_str}",
@@ -437,11 +540,79 @@ def fetch_fandom_patch_candidate() -> list[CandidateItem]:
             category="parches",
             banner_tag=f"PARCHE OFICIAL · {ver_str}",
             banner_title=f"PATCH NOTES {ver_str}",
-            image_url=og_img,
+            image_url=img_field,
             score=96,
             extra={"patch_version": ver_str},
         )
     ]
+
+
+def fetch_web_article_candidates(cutoff: datetime, *, max_per_feed: int = 6) -> list[CandidateItem]:
+    """Obtiene artículos recientes con imagen real (y respaldo de banners CDN de héroes)."""
+    out: list[CandidateItem] = []
+    for feed_url, source_name in ARTICLE_FEEDS:
+        try:
+            raw = _http_get(feed_url, timeout_s=15.0)
+            root = ET.fromstring(raw)
+        except Exception as exc:
+            print(f"[WARN] RSS artículos ({source_name}) falló: {exc}")
+            continue
+        for item_el in root.findall(".//item")[:max_per_feed]:
+            title = html.unescape((item_el.findtext("title") or "").strip())
+            link = (item_el.findtext("link") or "").strip()
+            pub_raw = (item_el.findtext("pubDate") or "").strip()
+            if not title or not link:
+                continue
+            try:
+                from email.utils import parsedate_to_datetime
+                pub = parsedate_to_datetime(pub_raw).astimezone(timezone.utc)
+            except Exception:
+                pub = _parse_iso(pub_raw)
+            if pub < cutoff:
+                continue
+            raw_desc = html.unescape(item_el.findtext("description") or "")
+            raw_desc_txt = re.sub(r"<[^>]+>", " ", raw_desc)
+            raw_desc_txt = re.sub(r"\s*The post\s+.*?appeared first on\s+.*$", "", raw_desc_txt, flags=re.IGNORECASE | re.DOTALL)
+            raw_desc_txt = re.sub(r"\s{2,}", " ", raw_desc_txt).strip()
+            c_enc = ""
+            for ch in item_el:
+                if ch.tag.endswith("encoded"):
+                    c_enc = ch.text or ""
+            imgs = re.findall(r'<img[^>]+src=["\'](https://[^"\']+)["\']', raw_desc + " " + c_enc)
+            img_url = imgs[0].strip() if imgs else _fetch_og_image(link)
+            hero_ids = _match_hero_ids(title, raw_desc_txt, limit=4)
+            if img_url and _og_image_conflicts_with_hero(img_url, hero_ids):
+                img_url = ""
+            if img_url:
+                image_field = _encode_image_field([img_url], [1.7778])
+            else:
+                image_field = _hero_banners_field(title, raw_desc_txt, limit=4)
+            if not image_field:
+                continue
+            cat, btag, base_score = _classify(title, raw_desc_txt, "article")
+            is_adv = "advanced server" in title.lower()
+            if is_adv:
+                btag = "SERVIDOR AVANZADO · NOTA"
+                cat = "parches"
+            slug = re.sub(r"[^a-zA-Z0-9]+", "_", link.rstrip("/").split("/")[-1])[:36].strip("_") or "art"
+            out.append(
+                CandidateItem(
+                    dedup_key=f"art:{slug}",
+                    source_kind="article",
+                    source_name=source_name,
+                    source_url=link,
+                    published_at=pub,
+                    raw_title=title[:135],
+                    raw_summary=raw_desc_txt[:900],
+                    category=cat,
+                    banner_tag=btag,
+                    banner_title=_short_banner_title(title),
+                    image_url=image_field,
+                    score=base_score + (6 if not is_adv else -2) + 8,
+                    extra={"is_third_party": True, "is_advance_server": is_adv, "has_image": True},
+                )
+            )
+    return out
 
 
 def fetch_local_news_candidates(cutoff: datetime) -> list[CandidateItem]:
@@ -471,6 +642,18 @@ def fetch_local_news_candidates(cutoff: datetime) -> list[CandidateItem]:
         url = str(n.get("url") or "https://mobatactic.com/").strip()
         if not title or not summary:
             continue
+        raw_imgs = n.get("images")
+        explicit_img = str(n.get("image_url") or "").strip()
+        if isinstance(raw_imgs, list) and raw_imgs:
+            img_field = _encode_image_field([str(u) for u in raw_imgs if str(u).startswith("https://")])
+        elif explicit_img.startswith("https://"):
+            img_field = _encode_image_field([explicit_img], [1.7778])
+        else:
+            img_field = _hero_banners_field(title, summary, limit=4)
+            if not img_field and url.startswith("https://") and "mobatactic.com" not in url:
+                og = _fetch_og_image(url)
+                if og:
+                    img_field = _encode_image_field([og], [1.7778])
         out.append(
             CandidateItem(
                 dedup_key=f"news:{nid}",
@@ -483,8 +666,9 @@ def fetch_local_news_candidates(cutoff: datetime) -> list[CandidateItem]:
                 category=cat,
                 banner_tag=f"NOTICIA · {tag.upper()}",
                 banner_title=_short_banner_title(title),
-                image_url="",
-                score=78 if tag in ("parche", "meta") else 66,
+                image_url=img_field,
+                score=82 if tag in ("parche", "meta") else 72,
+                extra={"has_image": bool(img_field)},
             )
         )
     return out
@@ -705,8 +889,9 @@ def select_diverse_candidates(
 
     def _effective_rank(c: CandidateItem) -> tuple[int, datetime]:
         penalty = min(45, recent_counts.get(c.source_name.strip().lower(), 0) * 15)
-        kind_bonus = 6 if c.source_kind in ("patch", "news") else 0
-        return (c.score + kind_bonus - penalty, c.published_at)
+        kind_bonus = 10 if c.source_kind in ("patch", "news", "article") else 0
+        img_bonus = 6 if (c.image_url and not c.youtube_id) else 0
+        return (c.score + kind_bonus + img_bonus - penalty, c.published_at)
 
     ranked = sorted(candidates, key=_effective_rank, reverse=True)
     selected: list[CandidateItem] = []
@@ -865,6 +1050,7 @@ def main() -> int:
     )
     candidates.extend(fetch_youtube_candidates(cutoff))
     candidates.extend(fetch_fandom_patch_candidate())
+    candidates.extend(fetch_web_article_candidates(cutoff))
     if args.include_news_json:
         candidates.extend(fetch_local_news_candidates(cutoff))
 
