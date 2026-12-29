@@ -1211,13 +1211,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Kavo Bot curador de noticias/videos para MOBACHAT")
     parser.add_argument("--dry-run", action="store_true", help="Investiga y redacta sin publicar ni guardar estado")
     parser.add_argument("--publish", action="store_true", help="Publica en Supabase usando SUPABASE_SERVICE_ROLE_KEY")
-    parser.add_argument("--max-posts", type=int, default=5, help="Máximo de publicaciones por ejecución (default: 5)")
+    parser.add_argument("--max-posts", type=int, default=5, help="Máximo de publicaciones YouTube/noticias/imágenes por corrida (default: 5)")
+    parser.add_argument("--max-tiktok", type=int, default=4, help="Máximo de videos TikTok por corrida (default: 4)")
     parser.add_argument("--days", type=int, default=7, help="Ventana de días hacia atrás (default: 7)")
     parser.add_argument("--include-news-json", action="store_true", help="También incluye items recientes de data/news.json")
     parser.add_argument("--json-out", default="", help="Opcional: guarda el borrador completo en un archivo JSON")
     args = parser.parse_args()
 
     max_posts = max(1, min(10, int(args.max_posts)))
+    max_tiktok = max(0, min(10, int(args.max_tiktok)))
     cutoff = datetime.now(timezone.utc) - timedelta(days=max(1, int(args.days)))
     supabase_url = os.environ.get("SUPABASE_URL", DEFAULT_SUPABASE_URL).strip() or DEFAULT_SUPABASE_URL
     public_key = os.environ.get("SUPABASE_PUBLISHABLE_KEY", DEFAULT_SUPABASE_PUBLIC_KEY).strip() or DEFAULT_SUPABASE_PUBLIC_KEY
@@ -1283,8 +1285,15 @@ def main() -> int:
                 continue
         fresh.append(c)
 
-    print(f"[Kavo] Encontrados {len(candidates)} items recientes -> {len(fresh)} nuevos sin duplicar")
-    chosen = select_diverse_candidates(fresh, max_posts=max_posts, recent_sources=recent_sources)
+    fresh_tiktok = [c for c in fresh if c.source_kind == "tiktok"]
+    fresh_main = [c for c in fresh if c.source_kind != "tiktok"]
+    print(
+        f"[Kavo] Encontrados {len(candidates)} items recientes -> "
+        f"{len(fresh_main)} YouTube/noticias/imágenes + {len(fresh_tiktok)} TikTok nuevos sin duplicar"
+    )
+    chosen_main = select_diverse_candidates(fresh_main, max_posts=max_posts, recent_sources=recent_sources)
+    chosen_tiktok = select_diverse_candidates(fresh_tiktok, max_posts=max_tiktok, recent_sources=recent_sources) if max_tiktok > 0 else []
+    chosen = [*chosen_main, *chosen_tiktok]
     if not chosen:
         print("[Kavo] Sin novedades pendientes por publicar.")
         return 0

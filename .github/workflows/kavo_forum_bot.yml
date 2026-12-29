@@ -15,9 +15,14 @@ on:
           - "true"
           - "false"
       max_posts:
-        description: "Máximo de publicaciones en esta corrida (1-10)"
+        description: "Máximo de publicaciones YouTube/noticias/imágenes (1-10)"
         required: false
         default: "5"
+        type: string
+      max_tiktok:
+        description: "Máximo de videos TikTok por corrida (0-10)"
+        required: false
+        default: "4"
         type: string
 
 permissions:
@@ -44,13 +49,14 @@ jobs:
           TIKTOK_RSS_FEEDS: ${{ secrets.TIKTOK_RSS_FEEDS }}
         run: |
           MAX_POSTS="${{ inputs.max_posts || '5' }}"
+          MAX_TIKTOK="${{ inputs.max_tiktok || '4' }}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
-            python scripts/kavo_forum_bot.py --dry-run --include-news-json --max-posts "$MAX_POSTS"
+            python scripts/kavo_forum_bot.py --dry-run --include-news-json --max-posts "$MAX_POSTS" --max-tiktok "$MAX_TIKTOK"
           elif [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
             echo "SUPABASE_SERVICE_ROLE_KEY no está configurado aún; ejecutando en modo --dry-run."
-            python scripts/kavo_forum_bot.py --dry-run --include-news-json --max-posts "$MAX_POSTS"
+            python scripts/kavo_forum_bot.py --dry-run --include-news-json --max-posts "$MAX_POSTS" --max-tiktok "$MAX_TIKTOK"
           else
-            python scripts/kavo_forum_bot.py --publish --include-news-json --max-posts "$MAX_POSTS"
+            python scripts/kavo_forum_bot.py --publish --include-news-json --max-posts "$MAX_POSTS" --max-tiktok "$MAX_TIKTOK"
           fi
 
       - name: Commit updated Kavo bot state
