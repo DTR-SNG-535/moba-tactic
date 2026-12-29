@@ -648,9 +648,33 @@ def _resolve_tiktok_short_url(url: str, timeout_s: float = 8.0) -> str:
     return clean.split("?")[0]
 
 
+def _tiktok_handle_from_url(url: str) -> str:
+    m = re.search(r"tiktok\.com/(@[A-Za-z0-9_.\-]+)", (url or "").strip())
+    return m.group(1) if m else ""
+
+
+def _is_readable_latin_title(title: str) -> bool:
+    """Filtra clips con título solo emojis o en alfabetos no latinos (cirílico, birmano, etc.)."""
+    clean = re.sub(r"https?://\S+|#\w+", "", title or "").strip()
+    latin = 0
+    other_alpha = 0
+    for ch in clean:
+        if not ch.isalpha():
+            continue
+        code = ord(ch)
+        if (0x0041 <= code <= 0x007A) or ch in "áéíóúÁÉÍÓÚñÑüÜçÇãõÃÕêÊôÔâÂàÀ":
+            latin += 1
+        elif code > 0x00FF:
+            other_alpha += 1
+    if latin < 5:
+        return False
+    return other_alpha * 2 <= latin
+
+
 def _fetch_tiktok_oembed(url: str, timeout_s: float = 10.0) -> dict[str, str] | None:
     """Usa el endpoint oficial público oEmbed de TikTok (sin API key ni bypass)."""
     clean_url = _resolve_tiktok_short_url(url, timeout_s=min(6.0, timeout_s))
+    url_handle = _tiktok_handle_from_url(clean_url)
     endpoint = f"https://www.tiktok.com/oembed?url={urllib.parse.quote(clean_url, safe='')}"
     try:
         raw = _http_get(endpoint, headers={"Accept": "application/json"}, timeout_s=timeout_s)
@@ -662,11 +686,19 @@ def _fetch_tiktok_oembed(url: str, timeout_s: float = 10.0) -> dict[str, str] | 
                 tid = m_html.group(1)
         if not tid:
             return None
+        raw_author = str(data.get("author_name") or "").strip()
+        uid_author = str(data.get("author_unique_id") or "").strip().lstrip("@")
+        if raw_author and raw_author.lower() != "tiktok":
+            author = raw_author
+        elif uid_author:
+            author = f"@{uid_author}"
+        else:
+            author = url_handle or "TikTok"
         return {
             "tiktok_id": tid,
             "canonical_url": clean_url if _extract_tiktok_id(clean_url) else f"https://www.tiktok.com/embed/v2/{tid}",
             "title": str(data.get("title") or "").strip(),
-            "author": str(data.get("author_name") or data.get("author_unique_id") or "TikTok").strip(),
+            "author": author,
             "thumbnail_url": str(data.get("thumbnail_url") or "").strip(),
         }
     except Exception as exc:
@@ -674,26 +706,41 @@ def _fetch_tiktok_oembed(url: str, timeout_s: float = 10.0) -> dict[str, str] | 
         return None
 
 
-def _build_tiktok_candidate(raw_url: str, *, pub: datetime | None = None, custom_title: str = "", custom_summary: str = "") -> CandidateItem | None:
+def _build_tiktok_candidate(
+    raw_url: str,
+    *,
+    pub: datetime | None = None,
+    custom_title: str = "",
+    custom_summary: str = "",
+    fallback_thumb: str = "",
+    filter_lang: bool = False,
+) -> CandidateItem | None:
     if not raw_url or "tiktok.com" not in raw_url.lower():
+        return None
+    if filter_lang and custom_title and not _is_readable_latin_title(custom_title):
         return None
     info = _fetch_tiktok_oembed(raw_url)
     if info is None:
         return None
     tid = info["tiktok_id"]
-    author = info["author"] or "TikTok"
+    author = info["author"] or _tiktok_handle_from_url(raw_url) or "TikTok"
     title = _clean_text(custom_title or info["title"] or f"Video de {author} en TikTok")
+    if filter_lang and not _is_readable_latin_title(title):
+        return None
     summary = _clean_text(custom_summary or "")
+    thumb = info["thumbnail_url"] or (fallback_thumb if fallback_thumb.startswith("https://") else "")
     cat, btag, base_score = _classify(title, summary, "creator_es")
     if cat == "general":
         cat = "videos"
     if "TIKTOK" not in btag.upper():
         btag = f"{btag} · TIKTOK"
+    # Bonus a clips en español para priorizarlos sobre inglés
+    es_bonus = 18 if _has_any_word(title.lower(), ("el", "la", "los", "las", "de", "con", "para", "como", "cómo", "que", "qué", "mejor", "guía", "parche", "nuevo", "nueva", "héroe")) else 0
     image_field = json.dumps(
         {
             "v": 3,
             "video_url": info["canonical_url"],
-            "poster_url": info["thumbnail_url"],
+            "poster_url": thumb,
             "meta": {
                 "provider": "tiktok",
                 "tiktok_id": tid,
@@ -718,12 +765,12 @@ def _build_tiktok_candidate(raw_url: str, *, pub: datetime | None = None, custom
         youtube_id="",
         youtube_author=author,
         image_url=image_field,
-        score=max(base_score, 84) + 12,
+        score=max(base_score, 84) + 12 + es_bonus,
         extra={
             "is_third_party": True,
             "tiktok_id": tid,
-            "thumbnail_url": info["thumbnail_url"],
-            "lang": "es",
+            "thumbnail_url": thumb,
+            "lang": "es" if es_bonus > 0 else "en",
         },
     )
 
@@ -764,29 +811,48 @@ def fetch_tiktok_candidates(cutoff: datetime) -> list[CandidateItem]:
         except Exception as exc:
             print(f"[WARN] RSS TikTok ({feed_url}) falló: {exc}")
             continue
-        links: list[tuple[str, str, datetime | None]] = []
-        for item_el in root.findall(".//item")[:8]:
+        links: list[tuple[str, str, datetime | None, str]] = []
+        for item_el in root.findall(".//item")[:25]:
             lnk = (item_el.findtext("link") or "").strip()
             ttl = html.unescape((item_el.findtext("title") or "").strip())
             pub_raw = (item_el.findtext("pubDate") or "").strip()
-            pub_dt = _parse_iso(pub_raw) if pub_raw else None
+            pub_dt: datetime | None = None
+            if pub_raw:
+                try:
+                    from email.utils import parsedate_to_datetime
+                    pub_dt = parsedate_to_datetime(pub_raw).astimezone(timezone.utc)
+                except Exception:
+                    pub_dt = _parse_iso(pub_raw)
+            raw_desc = html.unescape(item_el.findtext("description") or "")
+            m_img = re.search(r'<img[^>]+src=["\'](https://[^"\']+)["\']', raw_desc)
+            thumb_fb = m_img.group(1).strip() if m_img else ""
             if lnk and "tiktok.com" in lnk.lower():
-                links.append((lnk, ttl, pub_dt))
-        for entry_el in root.findall(".//{http://www.w3.org/2005/Atom}entry")[:8]:
+                links.append((lnk, ttl, pub_dt, thumb_fb))
+        for entry_el in root.findall(".//{http://www.w3.org/2005/Atom}entry")[:25]:
             link_el = entry_el.find("{http://www.w3.org/2005/Atom}link")
             lnk = (link_el.attrib.get("href", "") if link_el is not None else "").strip()
             ttl = (entry_el.findtext("{http://www.w3.org/2005/Atom}title") or "").strip()
             pub_raw = (entry_el.findtext("{http://www.w3.org/2005/Atom}published") or "").strip()
             pub_dt = _parse_iso(pub_raw) if pub_raw else None
             if lnk and "tiktok.com" in lnk.lower():
-                links.append((lnk, ttl, pub_dt))
-        for lnk, ttl, pub_dt in links:
+                links.append((lnk, ttl, pub_dt, ""))
+        picked_from_feed = 0
+        for lnk, ttl, pub_dt, thumb_fb in links:
+            if picked_from_feed >= 10:
+                break
             if lnk in seen_urls or (pub_dt is not None and pub_dt < cutoff):
                 continue
             seen_urls.add(lnk)
-            cand = _build_tiktok_candidate(lnk, pub=pub_dt, custom_title=ttl)
+            cand = _build_tiktok_candidate(
+                lnk,
+                pub=pub_dt,
+                custom_title=ttl,
+                fallback_thumb=thumb_fb,
+                filter_lang=True,
+            )
             if cand is not None:
                 out.append(cand)
+                picked_from_feed += 1
     return out
 
 
