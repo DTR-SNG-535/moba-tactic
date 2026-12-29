@@ -125,6 +125,25 @@
         return true;
       };
 
+      var ttRaw = (params.get("tt") || "").trim();
+      if (/^\d{15,22}$/.test(ttRaw)) {
+        var ttIframe = document.createElement("iframe");
+        ttIframe.id = "tt-player";
+        ttIframe.src = "https://www.tiktok.com/player/v1/" + encodeURIComponent(ttRaw)
+          + "?autoplay=" + autoplay + "&muted=" + mute
+          + "&controls=1&progress_bar=1&play_button=1&volume_control=1&description=0&music_info=0&rel=0";
+        ttIframe.title = "MOBA TACTIC TikTok Video";
+        ttIframe.referrerPolicy = "strict-origin-when-cross-origin";
+        ttIframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+        ttIframe.setAttribute("allowfullscreen", "true");
+        mount.className = "";
+        mount.textContent = "";
+        mount.style.width = "100%";
+        mount.style.height = "100%";
+        mount.appendChild(ttIframe);
+        activeIframe = ttIframe;
+        return;
+      }
       if (!/^[A-Za-z0-9_-]{11}$/.test(raw)) {
         mount.textContent = "Video no disponible o enlace inválido.";
         return;

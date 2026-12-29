@@ -43,6 +43,13 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parent.parent
 STATE_FILE = ROOT / "data" / "kavo_bot_state.json"
 NEWS_FILE = ROOT / "data" / "news.json"
+TIKTOK_QUEUE_FILE = ROOT / "data" / "tiktok_queue.json"
+TIKTOK_ID_RE = re.compile(r"^\d{15,22}$")
+TIKTOK_URL_PATTERNS = (
+    re.compile(r"tiktok\.com/@[^/?#]+/video/(\d{15,22})"),
+    re.compile(r"tiktok\.com/(?:v|embed(?:/v2)?|player/v1)/(\d{15,22})"),
+    re.compile(r"tiktok\.com/.*?/video/(\d{15,22})"),
+)
 
 DEFAULT_SUPABASE_URL = "https://gepaqivrewsylvjxmxtd.supabase.co"
 DEFAULT_SUPABASE_PUBLIC_KEY = "sb_publishable_yNgfySm04RfQuUzrilk7Mw_96WNGE7S"
@@ -615,6 +622,174 @@ def fetch_web_article_candidates(cutoff: datetime, *, max_per_feed: int = 6) -> 
     return out
 
 
+def _extract_tiktok_id(raw: str) -> str:
+    text = (raw or "").strip()
+    if TIKTOK_ID_RE.match(text):
+        return text
+    for pat in TIKTOK_URL_PATTERNS:
+        m = pat.search(text)
+        if m and TIKTOK_ID_RE.match(m.group(1)):
+            return m.group(1)
+    return ""
+
+
+def _resolve_tiktok_short_url(url: str, timeout_s: float = 8.0) -> str:
+    clean = (url or "").strip()
+    if _extract_tiktok_id(clean):
+        return clean.split("?")[0]
+    try:
+        req = urllib.request.Request(clean, headers={"User-Agent": _USER_AGENT})
+        with urllib.request.urlopen(req, timeout=timeout_s, context=_ssl_context()) as resp:
+            final_url = str(resp.geturl() or "").strip()
+            if "tiktok.com" in final_url.lower():
+                return final_url.split("?")[0]
+    except Exception:
+        pass
+    return clean.split("?")[0]
+
+
+def _fetch_tiktok_oembed(url: str, timeout_s: float = 10.0) -> dict[str, str] | None:
+    """Usa el endpoint oficial público oEmbed de TikTok (sin API key ni bypass)."""
+    clean_url = _resolve_tiktok_short_url(url, timeout_s=min(6.0, timeout_s))
+    endpoint = f"https://www.tiktok.com/oembed?url={urllib.parse.quote(clean_url, safe='')}"
+    try:
+        raw = _http_get(endpoint, headers={"Accept": "application/json"}, timeout_s=timeout_s)
+        data = json.loads(raw.decode("utf-8", errors="replace"))
+        tid = _extract_tiktok_id(str(data.get("embed_product_id") or "")) or _extract_tiktok_id(clean_url)
+        if not tid:
+            m_html = re.search(r"video/(\d{15,22})", str(data.get("html") or ""))
+            if m_html:
+                tid = m_html.group(1)
+        if not tid:
+            return None
+        return {
+            "tiktok_id": tid,
+            "canonical_url": clean_url if _extract_tiktok_id(clean_url) else f"https://www.tiktok.com/embed/v2/{tid}",
+            "title": str(data.get("title") or "").strip(),
+            "author": str(data.get("author_name") or data.get("author_unique_id") or "TikTok").strip(),
+            "thumbnail_url": str(data.get("thumbnail_url") or "").strip(),
+        }
+    except Exception as exc:
+        print(f"[WARN] TikTok oEmbed falló para {url}: {exc}")
+        return None
+
+
+def _build_tiktok_candidate(raw_url: str, *, pub: datetime | None = None, custom_title: str = "", custom_summary: str = "") -> CandidateItem | None:
+    if not raw_url or "tiktok.com" not in raw_url.lower():
+        return None
+    info = _fetch_tiktok_oembed(raw_url)
+    if info is None:
+        return None
+    tid = info["tiktok_id"]
+    author = info["author"] or "TikTok"
+    title = _clean_text(custom_title or info["title"] or f"Video de {author} en TikTok")
+    summary = _clean_text(custom_summary or "")
+    cat, btag, base_score = _classify(title, summary, "creator_es")
+    if cat == "general":
+        cat = "videos"
+    if "TIKTOK" not in btag.upper():
+        btag = f"{btag} · TIKTOK"
+    image_field = json.dumps(
+        {
+            "v": 3,
+            "video_url": info["canonical_url"],
+            "poster_url": info["thumbnail_url"],
+            "meta": {
+                "provider": "tiktok",
+                "tiktok_id": tid,
+                "author": author,
+                "ratio": 0.5625,
+                "is_short": True,
+            },
+        },
+        ensure_ascii=False,
+    )
+    return CandidateItem(
+        dedup_key=f"tt:{tid}",
+        source_kind="tiktok",
+        source_name=author,
+        source_url=info["canonical_url"],
+        published_at=pub or datetime.now(timezone.utc),
+        raw_title=title[:135],
+        raw_summary=summary[:700],
+        category=cat,
+        banner_tag=btag,
+        banner_title=_short_banner_title(title),
+        youtube_id="",
+        youtube_author=author,
+        image_url=image_field,
+        score=max(base_score, 84) + 12,
+        extra={
+            "is_third_party": True,
+            "tiktok_id": tid,
+            "thumbnail_url": info["thumbnail_url"],
+            "lang": "es",
+        },
+    )
+
+
+def fetch_tiktok_candidates(cutoff: datetime) -> list[CandidateItem]:
+    """Lee videos de TikTok desde `data/tiktok_queue.json` y/o feeds RSS públicos en `TIKTOK_RSS_FEEDS`."""
+    out: list[CandidateItem] = []
+    seen_urls: set[str] = set()
+    if TIKTOK_QUEUE_FILE.is_file():
+        try:
+            qdata = json.loads(TIKTOK_QUEUE_FILE.read_text(encoding="utf-8"))
+            entries = qdata.get("items") if isinstance(qdata, dict) else qdata
+            for entry in entries or []:
+                if isinstance(entry, str):
+                    u, ct, cs, dt = entry.strip(), "", "", None
+                elif isinstance(entry, dict):
+                    u = str(entry.get("url") or "").strip()
+                    ct = str(entry.get("title") or "").strip()
+                    cs = str(entry.get("summary") or "").strip()
+                    dt = _parse_iso(str(entry.get("date") or "")) if entry.get("date") else None
+                else:
+                    continue
+                if not u or u in seen_urls:
+                    continue
+                seen_urls.add(u)
+                cand = _build_tiktok_candidate(u, pub=dt, custom_title=ct, custom_summary=cs)
+                if cand is not None:
+                    out.append(cand)
+        except Exception as exc:
+            print(f"[WARN] No se pudo leer data/tiktok_queue.json: {exc}")
+
+    # Feeds RSS/Atom opcionales (separados por coma en el secret TIKTOK_RSS_FEEDS)
+    raw_feeds = os.environ.get("TIKTOK_RSS_FEEDS", "").strip()
+    for feed_url in [x.strip() for x in raw_feeds.split(",") if x.strip()]:
+        try:
+            raw = _http_get(feed_url, timeout_s=15.0)
+            root = ET.fromstring(raw)
+        except Exception as exc:
+            print(f"[WARN] RSS TikTok ({feed_url}) falló: {exc}")
+            continue
+        links: list[tuple[str, str, datetime | None]] = []
+        for item_el in root.findall(".//item")[:8]:
+            lnk = (item_el.findtext("link") or "").strip()
+            ttl = html.unescape((item_el.findtext("title") or "").strip())
+            pub_raw = (item_el.findtext("pubDate") or "").strip()
+            pub_dt = _parse_iso(pub_raw) if pub_raw else None
+            if lnk and "tiktok.com" in lnk.lower():
+                links.append((lnk, ttl, pub_dt))
+        for entry_el in root.findall(".//{http://www.w3.org/2005/Atom}entry")[:8]:
+            link_el = entry_el.find("{http://www.w3.org/2005/Atom}link")
+            lnk = (link_el.attrib.get("href", "") if link_el is not None else "").strip()
+            ttl = (entry_el.findtext("{http://www.w3.org/2005/Atom}title") or "").strip()
+            pub_raw = (entry_el.findtext("{http://www.w3.org/2005/Atom}published") or "").strip()
+            pub_dt = _parse_iso(pub_raw) if pub_raw else None
+            if lnk and "tiktok.com" in lnk.lower():
+                links.append((lnk, ttl, pub_dt))
+        for lnk, ttl, pub_dt in links:
+            if lnk in seen_urls or (pub_dt is not None and pub_dt < cutoff):
+                continue
+            seen_urls.add(lnk)
+            cand = _build_tiktok_candidate(lnk, pub=pub_dt, custom_title=ttl)
+            if cand is not None:
+                out.append(cand)
+    return out
+
+
 def fetch_local_news_candidates(cutoff: datetime) -> list[CandidateItem]:
     if not NEWS_FILE.is_file():
         return []
@@ -705,9 +880,39 @@ def _credit_footer(item: CandidateItem) -> str:
     return f"Fuente y créditos: {item.source_name}."
 
 
+def _norm_compare(txt: str) -> str:
+    s = re.sub(r"[^\wáéíóúñü]+", " ", (txt or "").lower()).strip()
+    return re.sub(r"\s+", " ", s)
+
+
+def _strip_redundant_title(title: str, snippet: str) -> str:
+    """Evita que la descripción repita literalmente el título del video."""
+    t_norm = _norm_compare(title)
+    s_clean = (snippet or "").strip()
+    if not s_clean or not t_norm:
+        return s_clean
+    if _norm_compare(s_clean) == t_norm:
+        return ""
+    lines = [ln.strip() for ln in s_clean.splitlines() if ln.strip()]
+    while lines and _norm_compare(lines[0]) == t_norm:
+        lines.pop(0)
+    joined = "\n".join(lines).strip()
+    # Si el texto aún empieza con el título exacto seguido de puntuación/espacio, recórtalo
+    raw_pat = re.escape((title or "").strip())
+    if raw_pat:
+        joined = re.sub(rf"^{raw_pat}[\s:\-–—|.!¡¿?]*", "", joined, flags=re.IGNORECASE).strip()
+    if _norm_compare(joined) == t_norm:
+        return ""
+    return joined
+
+
 def _ensure_credit_line(body: str, item: CandidateItem) -> str:
-    credit = _credit_footer(item)
     clean_body = (body or "").strip()
+    # En YouTube y TikTok la app ya dibuja el pie legal automático usando `youtube_author`
+    # — no duplicar el bloque de "Créditos: ..." dentro de `body`.
+    if item.source_kind in ("youtube", "tiktok") and item.youtube_author:
+        return clean_body[:1900]
+    credit = _credit_footer(item)
     if item.source_name.lower() in clean_body.lower() and "crédito" in clean_body.lower():
         return clean_body[:1900]
     sep = "\n\n" if clean_body else ""
@@ -726,8 +931,9 @@ def draft_with_gemini(item: CandidateItem, api_key: str) -> tuple[str, str] | No
         "PROHIBIDO usar palabras de otros juegos como 'invocadores', 'la Grieta' o 'campeones'.\n"
         "Devuelve JSON estricto con:\n"
         '- "title": máximo 110 caracteres, en español claro y llamativo.\n'
-        '- "body": entre 160 y 480 caracteres en español natural, tono táctico y cercano, '
-        "cerrando con una pregunta breve para abrir debate en comentarios.\n\n"
+        '- "body": entre 120 y 420 caracteres en español natural, tono táctico y cercano. '
+        "PROHIBIDO repetir el título literal al inicio del cuerpo y PROHIBIDO escribir 'Créditos:'. "
+        "Cierra con una pregunta breve para abrir debate en comentarios.\n\n"
         f"Fuente / creador: {item.source_name}\n"
         f"Categoría: {item.category}\n"
         f"Fecha: {item.published_at.strftime('%Y-%m-%d')}\n"
@@ -785,7 +991,7 @@ def draft_template(item: CandidateItem) -> tuple[str, str]:
     if len(snippet) > 360:
         snippet = snippet[:357].rsplit(" ", 1)[0] + "…"
 
-    if item.source_kind == "youtube":
+    if item.source_kind in ("youtube", "tiktok"):
         cat_prompt = {
             "m8": "¿A qué equipo ves más fuerte en el Mundial M8? Déjalo en comentarios.",
             "skins": "¿Qué te parece esta novedad o skin? ¿Vale la pena ahorrar diamantes?",
@@ -793,9 +999,16 @@ def draft_template(item: CandidateItem) -> tuple[str, str]:
             "estrategia": "¿Ya probaste este héroe o modo? Cuenta qué build o estrategia te funciona.",
         }.get(item.category, "¿Qué opinas de este video? Te leo en comentarios.")
         title = item.raw_title[:135]
+        dedup_snippet = _strip_redundant_title(title, snippet)
         body_parts = []
-        if snippet:
-            body_parts.append(snippet)
+        if dedup_snippet:
+            body_parts.append(dedup_snippet)
+        else:
+            author_lbl = item.youtube_author or item.source_name
+            plat_lbl = "TikTok" if item.source_kind == "tiktok" else "YouTube"
+            is_short = bool(item.extra.get("is_short"))
+            fmt_lbl = "clip" if item.source_kind == "tiktok" else ("short" if is_short else "video")
+            body_parts.append(f"Nuevo {fmt_lbl} de {author_lbl} en {plat_lbl} sobre Mobile Legends.")
         body_parts.append(cat_prompt)
         return title, _ensure_credit_line("\n\n".join(body_parts), item)
 
@@ -1049,6 +1262,7 @@ def main() -> int:
         )
     )
     candidates.extend(fetch_youtube_candidates(cutoff))
+    candidates.extend(fetch_tiktok_candidates(cutoff))
     candidates.extend(fetch_fandom_patch_candidate())
     candidates.extend(fetch_web_article_candidates(cutoff))
     if args.include_news_json:
