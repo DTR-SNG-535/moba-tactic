@@ -1,14 +1,19 @@
 {
   "posted_keys": [
-    "yt:V5H088tDPcw",
-    "yt:8kW2d6bdvcc",
-    "yt:4c_oIAjq8O8",
-    "tt:7724665436326874386",
-    "news:eventos-s43-dic",
+    "meta:buffs:2.2.38",
+    "tt:7724683710573907220",
+    "yt:8JeVgItyl8k",
+    "meta:role:jungla:2.2.38",
     "tt:7724578907550272789",
+    "news:app-v0-2-1",
+    "yt:V5H088tDPcw",
+    "yt:4c_oIAjq8O8",
+    "draft:presi_n_exp_tempo_s43:2.2.38",
+    "news:eventos-s43-dic",
     "yt:zC6mrg4PBNw",
-    "tt:7722607475190467846",
-    "tt:7724683710573907220"
+    "yt:8kW2d6bdvcc",
+    "tt:7724665436326874386",
+    "tt:7722607475190467846"
   ],
   "recent_sources": [
     "MLBB ES Esports",
@@ -19,7 +24,12 @@
     "@gguinxo",
     "@simp4shiki",
     "@kyrosemlbb",
-    "@biawak.mesirr"
+    "@biawak.mesirr",
+    "MOBA TACTIC Parches",
+    "MOBA TACTIC Meta",
+    "Mobile Legends: Bang Bang Español",
+    "MOBA TACTIC Noticias",
+    "MOBA TACTIC Drafts"
   ],
-  "last_run_at": "2026-12-30T01:11:19Z"
+  "last_run_at": "2026-12-30T08:58:33Z"
 }
