@@ -59,14 +59,32 @@ jobs:
             python scripts/kavo_forum_bot.py --publish --include-news-json --max-posts "$MAX_POSTS" --max-tiktok "$MAX_TIKTOK"
           fi
 
+      - name: Notify newly registered linked user IDs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            python scripts/notify_new_users.py --dry-run
+          else
+            python scripts/notify_new_users.py
+          fi
+
       - name: Commit updated Kavo bot state
         run: |
-          if [ ! -f data/kavo_bot_state.json ] || git diff --quiet data/kavo_bot_state.json; then
-            echo "Sin cambios en data/kavo_bot_state.json"
+          CHANGED=0
+          for f in data/kavo_bot_state.json data/notified_users.json; do
+            if [ -f "$f" ] && ! git diff --quiet "$f"; then CHANGED=1; fi
+            if [ -f "$f" ] && ! git ls-files --error-unmatch "$f" >/dev/null 2>&1; then CHANGED=1; fi
+          done
+          if [ "$CHANGED" -eq 0 ]; then
+            echo "Sin cambios en archivos de estado"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/kavo_bot_state.json
-          git commit -m "chore: update Kavo forum bot state"
+          [ -f data/kavo_bot_state.json ] && git add data/kavo_bot_state.json
+          [ -f data/notified_users.json ] && git add data/notified_users.json
+          git commit -m "chore: update Kavo forum bot and user registry state"
           git push
