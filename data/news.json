@@ -1,8 +1,21 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-24",
+  "updated": "2026-12-29",
   "patch": "2.2.38",
   "items": [
+    {
+      "id": "app-v0-2-1",
+      "date": "2026-12-29",
+      "tag": "app",
+      "patch": "2.2.38",
+      "title": "MOBA TACTIC v0.2.1 · Inicio con Google/Correo, avatares y 87 MB",
+      "summary": "Novedades de la última actualización: ahora los comentarios muestran tu foto y marco real, Kavo estrena avatar y burbuja flotante en MOBACHAT, puedes vincular cuenta Google o correo con ID único MT-, y el APK bajó a ~87 MB gracias al caché offline inteligente.",
+      "images": [
+        "https://mobatactic.com/assets/img/og-preview.jpg",
+        "https://cdn.mobatactic.com/assets/map/island_m8.webp"
+      ],
+      "url": "https://mobatactic.com/#download"
+    },
     {
       "id": "patch-2-2-38",
       "date": "2026-12-16",

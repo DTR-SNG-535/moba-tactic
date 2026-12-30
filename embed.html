@@ -142,6 +142,28 @@
         mount.style.height = "100%";
         mount.appendChild(ttIframe);
         activeIframe = ttIframe;
+        if (mute !== "1") {
+          var ttUnmutedOnce = false;
+          var sendTtUnmute = function () {
+            try {
+              if (ttIframe.contentWindow) {
+                ttIframe.contentWindow.postMessage({ type: "unMute", "x-tiktok-player": true }, "*");
+              }
+            } catch (_e) {}
+          };
+          window.addEventListener("message", function (ev) {
+            var d = ev && ev.data;
+            if (!d || !d["x-tiktok-player"]) return;
+            if (d.type === "onPlayerReady") {
+              sendTtUnmute();
+              setTimeout(sendTtUnmute, 350);
+              setTimeout(sendTtUnmute, 900);
+            } else if (d.type === "onStateChange" && d.value === 1 && !ttUnmutedOnce) {
+              ttUnmutedOnce = true;
+              sendTtUnmute();
+            }
+          });
+        }
         return;
       }
       if (!/^[A-Za-z0-9_-]{11}$/.test(raw)) {

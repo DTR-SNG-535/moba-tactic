@@ -59,12 +59,14 @@ KAVO_HANDLE = "@kavo"
 KAVO_AVATAR_COLOR = "#38BDF8"
 CDN_HERO_BANNERS_BASE = "https://cdn.mobatactic.com/assets/heroes"
 WEB_PACK_FILE = ROOT / "data" / "web_pack.json"
+HERO_BALANCES_FILE = ROOT / "data" / "hero_balances.json"
+DAILY_DRAFTS_FILE = ROOT / "data" / "daily_drafts.json"
 ARTICLE_FEEDS: tuple[tuple[str, str], ...] = (
     ("https://gamingonphone.com/tag/mobile-legends/feed/", "GamingonPhone"),
 )
 
 YOUTUBE_FEEDS: tuple[tuple[str, str, str, str], ...] = (
-    # Canales oficiales en español y creadores hispanohablantes destacados (prioridad ES)
+    # Foco principal: Latinoamérica / habla hispana (evita duplicados EN+ES del mismo video oficial)
     (
         "UCpmG0gEnkVPx8-JhYRrDmbg",
         "Mobile Legends: Bang Bang Español",
@@ -95,23 +97,11 @@ YOUTUBE_FEEDS: tuple[tuple[str, str, str, str], ...] = (
         "creator_es",
         "es",
     ),
-    # Canales oficiales globales (M8 / novedades globales) y creador global de filtraciones
+    # Respaldo oficial global (solo entra si el mismo tema/héroe+evento NO salió en español)
     (
         "UCqmld-BIYME2i_ooRTo1EOg",
         "Mobile Legends: Bang Bang",
         "mlbb_oficial",
-        "en",
-    ),
-    (
-        "UCMncR-XXNXhMyJELEgCrHlg",
-        "MLBB eSports",
-        "mlbb_esports",
-        "en",
-    ),
-    (
-        "UCj2Q_Jm7zms5cbw8kTtMapw",
-        "Kazuki Official",
-        "creator_en",
         "en",
     ),
 )
@@ -414,13 +404,13 @@ def fetch_youtube_candidates(cutoff: datetime) -> list[CandidateItem]:
             clean_title = re.sub(r"\s*\|\s*Mobile Legends:\s*Bang Bang\s*$", "", clean_title, flags=re.IGNORECASE)
             clean_title = re.sub(r"\s{2,}", " ", clean_title).strip(" -|")
             cat, btag, base_score = _classify(clean_title, desc, source_tag)
-            # Prioriza especialmente el canal oficial en español (@MLBBLATAM) y creadores ES
+            # Prioriza exclusivamente el ecosistema LatAm / español; EN oficial solo respaldo
             if source_tag == "mlbb_latam":
-                lang_bonus = 28
+                lang_bonus = 34
             elif lang == "es":
-                lang_bonus = 18
+                lang_bonus = 24
             else:
-                lang_bonus = 0
+                lang_bonus = -14
             age_h = max(0.0, (datetime.now(timezone.utc) - pub).total_seconds() / 3600.0)
             recency_bonus = max(0, int(12 - min(12.0, age_h / 12.0)))
             view_bonus = 6 if views >= 50000 else (3 if views >= 10000 else 0)
@@ -671,6 +661,78 @@ def _is_readable_latin_title(title: str) -> bool:
     return other_alpha * 2 <= latin
 
 
+_OFFICIAL_MLBB_TIKTOK_HANDLES = frozenset({
+    "mobilelegendslatam",
+    "mlbblatam",
+    "mlbblatamesports",
+    "mlbbespanol",
+    "mlbbes",
+    "mobilelegendses",
+    "mlbbofficial",
+    "mobilelegendsgame",
+    "mobilelegends",
+    "mlbbesports",
+})
+_NON_LATAM_TIKTOK_MARKERS = (
+    "biawak", "mesir", "mlbbid", "mlbbindo", "indo", "pinoy", "tagalog", "mlbbph",
+    "mlbbmy", "mlbbvn", "mlbbth", "mlbbkh", "mlbbmm", "mlbbru", "mlbbbr", "bruno_br",
+    "yang", "dan", "ini", "itu", "bisa", "ada", "aja", "nya", "banget", "gak", "tidak",
+    "buat", "kalau", "aku", "kamu", "kalian", "parah", "gacor", "ngakak", "jago", "anjir",
+    "wkwk", "sana", "naman", "kasi", "lang", "yung", "parang", "grabe", "lodi", "charot",
+    "você", "voce", "não", "nao", "com", "mais", "melhor", "tudo",
+)
+_EN_ONLY_WORDS = (
+    "the", "you", "your", "this", "that", "when", "what", "how", "with", "from", "already",
+    "just", "got", "did", "can", "will", "they", "their", "would", "should", "asf", "bro",
+    "dude", "sneak", "peek", "results", "are", "irritated", "one", "get", "guys", "wait",
+    "watch", "until", "insane", "crazy", "overpowered", "nerfed", "buffed", "because",
+    "don't", "isn't", "i'm", "can't", "why", "who",
+)
+_ES_MARKERS = (
+    "el", "la", "los", "las", "del", "al", "un", "una", "unos", "unas", "que", "qué",
+    "para", "como", "cómo", "con", "por", "sin", "sobre", "este", "esta", "estos", "estas",
+    "pero", "muy", "más", "mas", "ya", "no", "si", "sí", "mi", "tu", "su", "sus", "mis",
+    "héroe", "heroe", "héroes", "heroes", "parche", "guía", "guia", "jugada", "jugadas",
+    "mejor", "mejores", "equipo", "nueva", "nuevo", "nuevas", "nuevos", "llega", "llegan",
+    "gratis", "cuándo", "cuando", "mira", "vean", "truco", "trucos", "consejo", "consejos",
+    "partida", "partidas", "rango", "mítico", "mitico", "épico", "epico", "leyenda", "latam",
+    "español", "espanol", "daño", "dano", "escudo", "torre", "torres", "tortuga", "oro",
+    "jungla", "línea", "linea", "combos", "actualización", "actualizacion", "así", "asi",
+    "todos", "todo", "toda", "todas", "hoy", "ahora", "aquí", "aqui", "contra", "puedes",
+    "pueden", "tiene", "tienen", "hacer", "usar", "subir", "jugar",
+)
+
+
+def _is_latam_spanish_or_official_tiktok(
+    author: str,
+    raw_url: str,
+    title: str,
+    summary: str = "",
+) -> bool:
+    """Acepta solo TikToks en español/LatAm o de cuentas oficiales de MLBB."""
+    handle_norm = re.sub(r"[^a-z0-9]", "", (author or _tiktok_handle_from_url(raw_url)).lower())
+    if handle_norm in _OFFICIAL_MLBB_TIKTOK_HANDLES:
+        return True
+    blob_low = f"{author} {raw_url} {title} {summary}".lower()
+    if any(
+        re.search(rf"(?<![a-z0-9]){re.escape(m)}(?![a-z0-9])", blob_low)
+        for m in ("mlbbid", "mlbbindo", "mlbbph", "mlbbmy", "mlbbvn", "mlbbth", "mlbbru", "mlbbbr", "biawak")
+    ):
+        return False
+    text_low = f"{title} {summary}".lower()
+    non_latam_hits = sum(1 for w in _NON_LATAM_TIKTOK_MARKERS if re.search(rf"(?<![a-z0-9áéíóúñ]){re.escape(w)}(?![a-z0-9áéíóúñ])", text_low))
+    if non_latam_hits >= 1:
+        return False
+    es_hits = sum(1 for w in _ES_MARKERS if re.search(rf"(?<![a-z0-9áéíóúñ]){re.escape(w)}(?![a-z0-9áéíóúñ])", text_low))
+    has_es_char = any(ch in text_low for ch in ("á", "é", "í", "ó", "ú", "ñ", "¿", "¡"))
+    en_hits = sum(1 for w in _EN_ONLY_WORDS if re.search(rf"(?<![a-z0-9']){re.escape(w)}(?![a-z0-9'])", text_low))
+    if has_es_char and es_hits >= 1 and en_hits == 0:
+        return True
+    if es_hits >= 2 and es_hits > en_hits:
+        return True
+    return False
+
+
 def _fetch_tiktok_oembed(url: str, timeout_s: float = 10.0) -> dict[str, str] | None:
     """Usa el endpoint oficial público oEmbed de TikTok (sin API key ni bypass)."""
     clean_url = _resolve_tiktok_short_url(url, timeout_s=min(6.0, timeout_s))
@@ -728,6 +790,8 @@ def _build_tiktok_candidate(
     if filter_lang and not _is_readable_latin_title(title):
         return None
     summary = _clean_text(custom_summary or "")
+    if filter_lang and not _is_latam_spanish_or_official_tiktok(author, info["canonical_url"], title, summary):
+        return None
     thumb = info["thumbnail_url"] or (fallback_thumb if fallback_thumb.startswith("https://") else "")
     cat, btag, base_score = _classify(title, summary, "creator_es")
     if cat == "general":
@@ -853,6 +917,162 @@ def fetch_tiktok_candidates(cutoff: datetime) -> list[CandidateItem]:
             if cand is not None:
                 out.append(cand)
                 picked_from_feed += 1
+    return out
+
+
+def _hero_display_name(hid: str) -> str:
+    return " ".join(part.capitalize() for part in str(hid or "").replace("-", "_").split("_") if part)
+
+
+def fetch_meta_and_draft_candidates() -> list[CandidateItem]:
+    """Genera publicaciones visuales (sin video) de meta, bans, roles y drafts 5v5 desde los datos en vivo."""
+    out: list[CandidateItem] = []
+    now = datetime.now(timezone.utc)
+    if HERO_BALANCES_FILE.is_file():
+        try:
+            bal = json.loads(HERO_BALANCES_FILE.read_text(encoding="utf-8"))
+            patch = str(bal.get("patch") or "2.2.38").strip()
+            season = str(bal.get("season") or "Temporada 43").strip()
+            bans = bal.get("bans") or []
+            if bans:
+                top_bans = bans[:5]
+                b_hids = [str(b.get("hero") or "").strip() for b in top_bans if b.get("hero")]
+                b_lines = [f"• {_hero_display_name(b['hero'])}: {float(b.get('rate') or 0):.1f}% de ban" for b in top_bans if b.get("hero")]
+                imgs = _encode_image_field([f"{CDN_HERO_BANNERS_BASE}/{h}_banner.webp" for h in b_hids[:4]], [1.7778] * min(4, len(b_hids)))
+                out.append(
+                    CandidateItem(
+                        dedup_key=f"meta:top_bans:{patch}",
+                        source_kind="meta",
+                        source_name="MOBA TACTIC Meta",
+                        source_url="https://mobatactic.com/#hub",
+                        published_at=now,
+                        raw_title=f"Top 5 bans del meta actual · {season} (Parche {patch})",
+                        raw_summary=(
+                            "Los bloqueos más prioritarios en Mítico y Gloria ahora mismo:\n"
+                            + "\n".join(b_lines)
+                            + "\n\nRevisa el tier list completo y counters en la pestaña Héroes de MOBA TACTIC."
+                        ),
+                        category="estrategia",
+                        banner_tag=f"META · {patch}",
+                        banner_title="TOP 5 BANS DEL META",
+                        image_url=imgs,
+                        score=97,
+                        extra={"has_image": True, "is_editorial": True},
+                    )
+                )
+            role_labels = {"mid": "Mid Lane", "jungla": "Jungla", "adc": "Carril Oro", "exp": "Carril EXP", "roam": "Roamer"}
+            for role_obj in bal.get("roles") or []:
+                rid = str(role_obj.get("id") or "").strip().lower()
+                picks = role_obj.get("picks") or []
+                if not rid or not picks:
+                    continue
+                top_picks = picks[:5]
+                r_hids = [str(p.get("hero") or "").strip() for p in top_picks if p.get("hero")]
+                p_lines = [f"• {_hero_display_name(p['hero'])}: {float(p.get('win') or 0):.1f}% winrate" for p in top_picks if p.get("hero")]
+                rlbl = role_labels.get(rid, rid.upper())
+                imgs = _encode_image_field([f"{CDN_HERO_BANNERS_BASE}/{h}_banner.webp" for h in r_hids[:4]], [1.7778] * min(4, len(r_hids)))
+                out.append(
+                    CandidateItem(
+                        dedup_key=f"meta:role:{rid}:{patch}",
+                        source_kind="meta",
+                        source_name="MOBA TACTIC Meta",
+                        source_url="https://mobatactic.com/#hub",
+                        published_at=now,
+                        raw_title=f"Mejores héroes de {rlbl} en el parche {patch}",
+                        raw_summary=(
+                            f"Top picks de {rlbl} por porcentaje de victorias en {season}:\n"
+                            + "\n".join(p_lines)
+                            + "\n\nArma sus builds ordenadas ítem por ítem en MOBA TACTIC."
+                        ),
+                        category="estrategia",
+                        banner_tag=f"META · {rlbl.upper()}",
+                        banner_title=f"TOP {rlbl.upper()} · {patch}",
+                        image_url=imgs,
+                        score=92,
+                        extra={"has_image": True, "is_editorial": True},
+                    )
+                )
+            changes = bal.get("hero_changes") or []
+            buffs = [c for c in changes if str(c.get("tipo") or "").lower() == "buff"]
+            nerfs = [c for c in changes if str(c.get("tipo") or "").lower() == "nerf"]
+            if buffs:
+                b_hids = [str(c.get("hero") or "").strip() for c in buffs[:5] if c.get("hero")]
+                lines = [f"• {_hero_display_name(c['hero'])}: {str(c.get('nota') or '')[:110]}" for c in buffs[:5]]
+                imgs = _encode_image_field([f"{CDN_HERO_BANNERS_BASE}/{h}_banner.webp" for h in b_hids[:4]], [1.7778] * min(4, len(b_hids)))
+                out.append(
+                    CandidateItem(
+                        dedup_key=f"meta:buffs:{patch}",
+                        source_kind="meta",
+                        source_name="MOBA TACTIC Parches",
+                        source_url="https://mobatactic.com/#hub",
+                        published_at=now,
+                        raw_title=f"Buffs destacados del parche {patch} ({season})",
+                        raw_summary="Héroes reforzados para subir en clasificatorias:\n" + "\n".join(lines),
+                        category="parches",
+                        banner_tag=f"BUFFS · {patch}",
+                        banner_title="BUFFS CLAVE DEL PARCHE",
+                        image_url=imgs,
+                        score=95,
+                        extra={"has_image": True, "is_editorial": True},
+                    )
+                )
+            if nerfs:
+                n_hids = [str(c.get("hero") or "").strip() for c in nerfs[:5] if c.get("hero")]
+                lines = [f"• {_hero_display_name(c['hero'])}: {str(c.get('nota') or '')[:110]}" for c in nerfs[:5]]
+                imgs = _encode_image_field([f"{CDN_HERO_BANNERS_BASE}/{h}_banner.webp" for h in n_hids[:4]], [1.7778] * min(4, len(n_hids)))
+                out.append(
+                    CandidateItem(
+                        dedup_key=f"meta:nerfs:{patch}",
+                        source_kind="meta",
+                        source_name="MOBA TACTIC Parches",
+                        source_url="https://mobatactic.com/#hub",
+                        published_at=now,
+                        raw_title=f"Nerfs clave a tener en cuenta · Parche {patch}",
+                        raw_summary="Ajustes a la baja más importantes del parche actual:\n" + "\n".join(lines),
+                        category="parches",
+                        banner_tag=f"NERFS · {patch}",
+                        banner_title="NERFS DEL PARCHE",
+                        image_url=imgs,
+                        score=93,
+                        extra={"has_image": True, "is_editorial": True},
+                    )
+                )
+        except Exception as exc:
+            print(f"[WARN] No se pudo generar meta desde hero_balances.json: {exc}")
+
+    if DAILY_DRAFTS_FILE.is_file():
+        try:
+            dd = json.loads(DAILY_DRAFTS_FILE.read_text(encoding="utf-8"))
+            patch = str(dd.get("patch") or "2.2.38").strip()
+            for idx, d in enumerate(dd.get("drafts") or []):
+                title = str(d.get("title") or "").strip()
+                summary = str(d.get("summary") or "").strip()
+                picks = d.get("picks") or []
+                if not title or len(picks) < 3:
+                    continue
+                slug = re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_")[:28] or f"draft_{idx}"
+                d_hids = [str(pair[1]).strip() for pair in picks if isinstance(pair, list) and len(pair) >= 2]
+                role_txt = " · ".join(f"{str(pair[0]).upper()}: {_hero_display_name(pair[1])}" for pair in picks if isinstance(pair, list) and len(pair) >= 2)
+                imgs = _encode_image_field([f"{CDN_HERO_BANNERS_BASE}/{h}_banner.webp" for h in d_hids[:5]], [1.7778] * min(5, len(d_hids)))
+                out.append(
+                    CandidateItem(
+                        dedup_key=f"draft:{slug}:{patch}",
+                        source_kind="draft",
+                        source_name="MOBA TACTIC Drafts",
+                        source_url="https://mobatactic.com/#hub",
+                        published_at=now,
+                        raw_title=f"Composición 5v5: {title}",
+                        raw_summary=f"{summary}\n\nAlineación recomendada:\n{role_txt}\n\nPruébala en el Simulador de Draft de MOBA TACTIC.",
+                        category="estrategia",
+                        banner_tag=f"DRAFT 5V5 · {patch}",
+                        banner_title=_short_banner_title(title),
+                        image_url=imgs,
+                        score=90,
+                        extra={"has_image": True, "is_editorial": True},
+                    )
+                )
+        except Exception as exc:
+            print(f"[WARN] No se pudo generar drafts desde daily_drafts.json: {exc}")
     return out
 
 
@@ -1053,9 +1273,14 @@ def draft_template(item: CandidateItem) -> tuple[str, str]:
     """Plantilla determinista en español cuando no hay `GEMINI_API_KEY`."""
     raw_desc = (item.raw_summary or "").strip()
     lines = [ln.strip() for ln in raw_desc.splitlines() if ln.strip()]
-    snippet = " ".join(lines).strip() if lines else ""
-    if len(snippet) > 360:
-        snippet = snippet[:357].rsplit(" ", 1)[0] + "…"
+    if item.source_kind in ("meta", "draft", "news"):
+        snippet = "\n".join(lines).strip() if lines else ""
+        if len(snippet) > 680:
+            snippet = snippet[:677].rsplit(" ", 1)[0] + "…"
+    else:
+        snippet = " ".join(lines).strip() if lines else ""
+        if len(snippet) > 360:
+            snippet = snippet[:357].rsplit(" ", 1)[0] + "…"
 
     if item.source_kind in ("youtube", "tiktok"):
         cat_prompt = {
@@ -1119,11 +1344,104 @@ def save_state(state: dict[str, Any]) -> None:
     STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def fetch_existing_remote_dedup(supabase_url: str, public_key: str) -> tuple[set[str], set[str]]:
-    """Lee `youtube_id` y títulos recientes publicados en Supabase para no duplicar nunca."""
+_EVENT_TOPIC_ALIASES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("m8_pass", ("m8", "m-pass", "pase de la m8", "pase m8", "skins exclusivas del m8", "m8 exclusive skins")),
+    ("m7_skins", ("m7",)),
+    ("oni_kabuto", ("oni kabuto", "festival vip 2026", "starlight fest 2026")),
+    ("starlight", ("starlight",)),
+    ("exquisite", ("exquisite collection", "gilded warden")),
+    ("zilong_aang", ("aang",)),
+    ("katara", ("katara",)),
+    ("wildfang", ("wildfang",)),
+    ("nazar_sentinel", ("nazar sentinel", "nazar")),
+    ("wildcard_final", ("wild card", "wildcard", "cross group", "saigon phantom", "fut esports")),
+    ("visual_effects", ("efectos visuales", "visual effects", "sneak peek")),
+    ("items_removal", ("ítems medios", "items medios", "tiempo fugaz", "lanza del dragón")),
+    ("top_global", ("top 1 global", "top global")),
+)
+_STOPWORDS_DEDUP = frozenset({
+    "el", "la", "los", "las", "de", "del", "en", "y", "a", "al", "un", "una", "por", "para",
+    "con", "sin", "que", "qué", "como", "cómo", "este", "esta", "estos", "estas", "su", "sus",
+    "tu", "tus", "mi", "mis", "ya", "más", "mas", "muy", "es", "son", "the", "of", "and", "in",
+    "to", "for", "with", "on", "mlbb", "mobile", "legends", "bang", "tierra", "amanecer",
+    "nueva", "nuevo", "nuevas", "nuevos", "llega", "llegan", "skin", "skins", "video", "clip",
+    "oficial", "official", "mira", "descubre", "atención", "atencion", "jugadores", "esta",
+})
+
+
+def _extract_topic_pairs(title: str, summary: str = "") -> set[tuple[str, str]]:
+    """Huellas `(héroe, evento)` independientes del idioma para evitar duplicados ES+EN."""
+    low = f"{title} {summary}".lower()
+    hids = _match_hero_ids(title, summary, limit=4)
+    events = [
+        ev_key
+        for ev_key, phrases in _EVENT_TOPIC_ALIASES
+        if any(ph in low for ph in phrases)
+    ]
+    pairs: set[tuple[str, str]] = set()
+    for h in hids:
+        for ev in events:
+            pairs.add((h, ev))
+    if "wildcard_final" in events:
+        pairs.add(("*", "wildcard_final"))
+    if "items_removal" in events:
+        pairs.add(("*", "items_removal"))
+    if "m7_skins" in events and ("lapu_lapu" in hids or "grock" in hids):
+        pairs.add(("lapu_lapu", "m7_skins"))
+        pairs.add(("grock", "m7_skins"))
+    if "oni_kabuto" in events:
+        pairs.add(("aldous", "oni_kabuto"))
+    return pairs
+
+
+def _title_tokens(title: str) -> set[str]:
+    norm = re.sub(r"[^\wáéíóúñü]+", " ", (title or "").lower())
+    return {w for w in norm.split() if len(w) >= 3 and w not in _STOPWORDS_DEDUP}
+
+
+def _is_similar_topic(
+    title: str,
+    summary: str,
+    existing_tokens: list[set[str]],
+    existing_pairs: set[tuple[str, str]],
+) -> bool:
+    pairs = _extract_topic_pairs(title, summary)
+    if pairs and (pairs & existing_pairs):
+        return True
+    toks = _title_tokens(title)
+    if len(toks) >= 3:
+        for ex in existing_tokens:
+            if len(ex) < 3:
+                continue
+            inter = len(toks & ex)
+            if inter >= 3 and (inter / max(1, len(toks | ex))) >= 0.45:
+                return True
+    return False
+
+
+def _canonical_image_sig(image_field: str) -> str:
+    raw = (image_field or "").strip()
+    if not raw:
+        return ""
+    try:
+        parsed = json.loads(raw)
+        if isinstance(parsed, dict) and isinstance(parsed.get("urls"), list):
+            urls = sorted(str(u).strip() for u in parsed["urls"] if u)
+            return "|".join(urls)
+    except Exception:
+        pass
+    return raw
+
+
+def fetch_existing_remote_dedup(supabase_url: str, public_key: str) -> tuple[set[str], set[str], set[str], set[str], list[set[str]], set[tuple[str, str]]]:
+    """Lee últimos 250 posts remotos para deduplicar por YT, TikTok, imagen, tokens y tema."""
     yt_ids: set[str] = set()
+    tt_ids: set[str] = set()
+    img_sigs: set[str] = set()
     titles: set[str] = set()
-    url = f"{supabase_url.rstrip('/')}/rest/v1/forum_posts?select=youtube_id,title&order=created_at.desc&limit=150"
+    title_toks: list[set[str]] = []
+    topic_pairs: set[tuple[str, str]] = set()
+    url = f"{supabase_url.rstrip('/')}/rest/v1/forum_posts?select=youtube_id,title,image_url&order=created_at.desc&limit=250"
     for attempt in range(2):
         try:
             status, payload = _http_json("GET", url, headers={"apikey": public_key}, timeout_s=10.0)
@@ -1132,17 +1450,39 @@ def fetch_existing_remote_dedup(supabase_url: str, public_key: str) -> tuple[set
                     yid = str(r.get("youtube_id") or "").strip()
                     if yid:
                         yt_ids.add(yid)
-                    t = str(r.get("title") or "").strip().lower()
+                    imf = str(r.get("image_url") or "").strip()
+                    if imf:
+                        if "tiktok" in imf.lower():
+                            tid = _extract_tiktok_id(imf)
+                            if tid:
+                                tt_ids.add(tid)
+                            else:
+                                try:
+                                    j = json.loads(imf)
+                                    tid2 = str((j.get("meta") or {}).get("tiktok_id") or "").strip()
+                                    if tid2:
+                                        tt_ids.add(tid2)
+                                except Exception:
+                                    pass
+                        else:
+                            sig = _canonical_image_sig(imf)
+                            if sig:
+                                img_sigs.add(sig)
+                    t = str(r.get("title") or "").strip()
                     if t:
-                        titles.add(t)
-                return yt_ids, titles
+                        titles.add(t.lower())
+                        toks = _title_tokens(t)
+                        if toks:
+                            title_toks.append(toks)
+                        topic_pairs.update(_extract_topic_pairs(t))
+                return yt_ids, tt_ids, img_sigs, titles, title_toks, topic_pairs
             print(f"[WARN] Lectura remota de dedup devolvió HTTP {status}.")
-            return yt_ids, titles
+            return yt_ids, tt_ids, img_sigs, titles, title_toks, topic_pairs
         except Exception as exc:
             if attempt == 0:
                 continue
             print(f"[WARN] No se pudo leer forum_posts remoto ({exc}); usando solo estado local.")
-    return yt_ids, titles
+    return yt_ids, tt_ids, img_sigs, titles, title_toks, topic_pairs
 
 
 def select_diverse_candidates(
@@ -1151,14 +1491,13 @@ def select_diverse_candidates(
     *,
     recent_sources: list[str] | None = None,
     max_per_source: int = 2,
+    min_editorial: int = 0,
 ) -> list[CandidateItem]:
-    """Elige candidatos priorizando rotación entre canales/fuentes y variedad de categorías.
+    """Elige candidatos sin repetir tema ni imagen, rotando fuentes y asegurando contenido no-video.
 
-    - Aplica penalización temporal a canales que publicaron recientemente (evita que un solo
-      creador como MOBADOS domine todas las rondas).
-    - Pasada 1: máx. 1 por canal y 1 por categoría.
-    - Pasada 2: máx. 1 por canal (llena hasta `max_posts` con canales distintos).
-    - Pasada 3 (solo si faltan canales nuevos): permite hasta `max_per_source` (2) por canal.
+    - Garantiza al menos `min_editorial` publicaciones de imagen/meta/draft/noticias/parche/app
+      dentro del lote cuando hay disponibilidad.
+    - Bloquea que entren 2 videos del mismo `(héroe, evento)` o título muy similar en la misma ronda.
     """
     recent_counts: dict[str, int] = {}
     for s in (recent_sources or [])[-12:]:
@@ -1166,9 +1505,11 @@ def select_diverse_candidates(
         if k:
             recent_counts[k] = recent_counts.get(k, 0) + 1
 
+    editorial_kinds = ("meta", "draft", "news", "patch", "article")
+
     def _effective_rank(c: CandidateItem) -> tuple[int, datetime]:
         penalty = min(45, recent_counts.get(c.source_name.strip().lower(), 0) * 15)
-        kind_bonus = 10 if c.source_kind in ("patch", "news", "article") else 0
+        kind_bonus = 14 if c.source_kind in editorial_kinds else 0
         img_bonus = 6 if (c.image_url and not c.youtube_id) else 0
         return (c.score + kind_bonus + img_bonus - penalty, c.published_at)
 
@@ -1177,6 +1518,18 @@ def select_diverse_candidates(
     chosen_keys: set[str] = set()
     used_cats: set[str] = set()
     source_counts: dict[str, int] = {}
+    chosen_tokens: list[set[str]] = []
+    chosen_pairs: set[tuple[str, str]] = set()
+    chosen_imgs: set[str] = set()
+
+    def _conflicts(c: CandidateItem) -> bool:
+        if c.dedup_key in chosen_keys:
+            return True
+        if c.source_kind not in ("tiktok", "youtube") and c.image_url:
+            sig = _canonical_image_sig(c.image_url)
+            if sig and sig in chosen_imgs:
+                return True
+        return _is_similar_topic(c.raw_title, c.raw_summary, chosen_tokens, chosen_pairs)
 
     def _add(c: CandidateItem) -> None:
         sk = c.source_name.strip().lower()
@@ -1184,13 +1537,29 @@ def select_diverse_candidates(
         chosen_keys.add(c.dedup_key)
         used_cats.add(c.category)
         source_counts[sk] = source_counts.get(sk, 0) + 1
+        toks = _title_tokens(c.raw_title)
+        if toks:
+            chosen_tokens.append(toks)
+        chosen_pairs.update(_extract_topic_pairs(c.raw_title, c.raw_summary))
+        if c.source_kind not in ("tiktok", "youtube") and c.image_url:
+            sig = _canonical_image_sig(c.image_url)
+            if sig:
+                chosen_imgs.add(sig)
+
+    # Pasada 0: asegurar al menos `min_editorial` posts de imagen/meta/draft/noticias/app
+    if min_editorial > 0:
+        for c in ranked:
+            if len(selected) >= min(max_posts, min_editorial):
+                break
+            if c.source_kind in editorial_kinds and not _conflicts(c):
+                _add(c)
 
     # Pasada 1: 1 por canal Y 1 por categoría
     for c in ranked:
         if len(selected) >= max_posts:
             break
         sk = c.source_name.strip().lower()
-        if source_counts.get(sk, 0) == 0 and c.category not in used_cats:
+        if source_counts.get(sk, 0) == 0 and c.category not in used_cats and not _conflicts(c):
             _add(c)
     # Pasada 2: 1 por canal aunque se repita categoría
     if len(selected) < max_posts:
@@ -1198,7 +1567,7 @@ def select_diverse_candidates(
             if len(selected) >= max_posts:
                 break
             sk = c.source_name.strip().lower()
-            if c.dedup_key not in chosen_keys and source_counts.get(sk, 0) == 0:
+            if source_counts.get(sk, 0) == 0 and not _conflicts(c):
                 _add(c)
     # Pasada 3: respaldo estricto (máx. 2 del mismo canal si faltan fuentes nuevas)
     if len(selected) < max_posts:
@@ -1206,7 +1575,7 @@ def select_diverse_candidates(
             if len(selected) >= max_posts:
                 break
             sk = c.source_name.strip().lower()
-            if c.dedup_key not in chosen_keys and source_counts.get(sk, 0) < max_per_source:
+            if source_counts.get(sk, 0) < max_per_source and not _conflicts(c):
                 _add(c)
     return selected
 
@@ -1300,8 +1669,11 @@ def main() -> int:
 
     state = load_state()
     seen_keys = set(str(k) for k in (state.get("posted_keys") or []))
-    remote_yt, remote_titles = fetch_existing_remote_dedup(supabase_url, public_key)
-    print(f"[Kavo] En foro remoto: {len(remote_yt)} videos, {len(remote_titles)} títulos | estado local: {len(seen_keys)}")
+    remote_yt, remote_tt, remote_imgs, remote_titles, remote_toks, remote_pairs = fetch_existing_remote_dedup(supabase_url, public_key)
+    print(
+        f"[Kavo] En foro remoto: {len(remote_yt)} YT, {len(remote_tt)} TT, "
+        f"{len(remote_imgs)} imgs, {len(remote_titles)} títulos | estado local: {len(seen_keys)}"
+    )
     recent_sources = [str(s) for s in (state.get("recent_sources") or []) if str(s).strip()]
 
     candidates: list[CandidateItem] = []
@@ -1329,6 +1701,7 @@ def main() -> int:
             extra={"lang": "es", "is_third_party": False, "source_tag": "mlbb_latam_live"},
         )
     )
+    candidates.extend(fetch_meta_and_draft_candidates())
     candidates.extend(fetch_youtube_candidates(cutoff))
     candidates.extend(fetch_tiktok_candidates(cutoff))
     candidates.extend(fetch_fandom_patch_candidate())
@@ -1342,6 +1715,13 @@ def main() -> int:
             continue
         if c.youtube_id and c.youtube_id in remote_yt:
             continue
+        if c.source_kind == "tiktok":
+            tid = str(c.extra.get("tiktok_id") or "")
+            if tid and tid in remote_tt:
+                continue
+        if c.source_kind not in ("youtube", "tiktok") and c.image_url:
+            if _canonical_image_sig(c.image_url) in remote_imgs:
+                continue
         if c.raw_title.strip().lower() in remote_titles:
             continue
         # Evita republicar el parche 2.2.38 si ya existe un post de parche 2.2.38 en remoto
@@ -1349,15 +1729,24 @@ def main() -> int:
             ver = str(c.extra.get("patch_version") or "")
             if ver and any(ver in t for t in remote_titles):
                 continue
+        # Bloqueo inteligente de temas duplicados ES+EN (ej. Aldous Oni Kabuto, M7 Lapu-Lapu/Grock, Freya M8)
+        if _is_similar_topic(c.raw_title, c.raw_summary, remote_toks, remote_pairs):
+            continue
         fresh.append(c)
 
     fresh_tiktok = [c for c in fresh if c.source_kind == "tiktok"]
     fresh_main = [c for c in fresh if c.source_kind != "tiktok"]
     print(
         f"[Kavo] Encontrados {len(candidates)} items recientes -> "
-        f"{len(fresh_main)} YouTube/noticias/imágenes + {len(fresh_tiktok)} TikTok nuevos sin duplicar"
+        f"{len(fresh_main)} YouTube/noticias/imágenes/meta + {len(fresh_tiktok)} TikTok LatAm nuevos sin duplicar"
     )
-    chosen_main = select_diverse_candidates(fresh_main, max_posts=max_posts, recent_sources=recent_sources)
+    min_ed = 1 if max_posts >= 3 else 0
+    chosen_main = select_diverse_candidates(
+        fresh_main,
+        max_posts=max_posts,
+        recent_sources=recent_sources,
+        min_editorial=min_ed,
+    )
     chosen_tiktok = select_diverse_candidates(fresh_tiktok, max_posts=max_tiktok, recent_sources=recent_sources) if max_tiktok > 0 else []
     chosen = [*chosen_main, *chosen_tiktok]
     if not chosen:
