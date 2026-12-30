@@ -827,7 +827,7 @@
                     renderMeta();
                     const patchBadge = document.getElementById("heroPatchBadge");
                     if (patchBadge && bal.patch) {
-                        patchBadge.textContent = `${bal.season || "MLBB"} · Parche ${bal.patch} · App v0.2.0`;
+                        patchBadge.textContent = `${bal.season || "MLBB"} · Parche ${bal.patch} · App v0.2.1`;
                     }
                 }
             }
