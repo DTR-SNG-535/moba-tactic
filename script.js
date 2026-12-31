@@ -101,6 +101,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // Highlight Android CTA subtly when visited from Android
     if (/Android/i.test(navigator.userAgent)) {
         const meta = document.getElementById('androidHeroMeta');
-        if (meta) meta.textContent = 'Detectado Android · v0.2.4 · ~87 MB';
+        if (meta) meta.textContent = 'Detectado Android · v0.2.5 · ~87 MB';
     }
 });
